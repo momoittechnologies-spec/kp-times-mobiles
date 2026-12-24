@@ -122,3 +122,7 @@ html.no-js .catalog-tools{display:none}
  .quick-contact a{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:hover,.category:hover{transform:none}}
+/* Avoid covering carousel controls, cards or form fields on wider screens.
+   Direct call and WhatsApp links are available in the top bar and footer. */
+@media(min-width:561px){.quick-contact{display:none}}
+@media(max-width:560px){.topbar-inner>div{justify-content:center;flex-wrap:wrap;gap:9px}}
