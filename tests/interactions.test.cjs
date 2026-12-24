@@ -33,10 +33,10 @@ function boot(searchString='',reducedMotion=true,withSlider=false) {
   const ids={...sliderIds,'#exchange-fields':exchangeFields,'#exchange-condition':exchangeCondition,'#exchange-new':exchangeNew,'#model-label':modelLabel,'#finance-select':financeSelect,'#finance-provider':financeProvider,'.marquee-viewport':marquee,'.marquee-toggle':marqueeToggle,'.marquee-label':marqueeLabel,'.marquee-icon':marqueeIcon,'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
   const document=element({querySelector:k=>ids[k]||null});
   document.querySelectorAll=k=>k==='.filter'?[all,mobile,watch,gift,accessory]:k==='#catalog .category'?cards:[];
-  let copied='',timer=null,serial=0;
-  const window=element({location:{search:searchString,origin:'https://example.test',pathname:'/collection',href:'https://example.test/collection'+searchString,hash:''},matchMedia:()=>({matches:reducedMotion}),setTimeout(fn,ms){timer={fn,ms,id:++serial};return serial},clearTimeout(id){if(timer && timer.id===id)timer=null}});
+  let copied='',timer=null,serial=0,now=1000;
+  const window=element({location:{search:searchString,origin:'https://example.test',pathname:'/collection',href:'https://example.test/collection'+searchString,hash:''},matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>now},setTimeout(fn,ms){timer={fn,ms,id:++serial};return serial},clearTimeout(id){if(timer && timer.id===id)timer=null}});
   vm.runInNewContext(source,{document,window,navigator:{clipboard:{writeText:async s=>{copied=s}}},URL,URLSearchParams,encodeURIComponent,Date});
-  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTimer:()=>{if(timer){const fn=timer.fn;timer=null;fn()}},document,menu,nav,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
+  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTime:ms=>{now+=ms},advanceTimer:()=>{if(timer){const {fn,ms}=timer;now+=ms;timer=null;fn()}},document,menu,nav,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
 }
 test('mobile menu opens and closes',()=>{let x=boot();x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'true');assert.ok(x.nav.classList.contains('open'));x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'false');assert.ok(!x.nav.classList.contains('open'))});
 test('category and text filters intersect; reset restores categories',()=>{let x=boot();assert.equal(x.count.textContent,'4 categories');x.mobile.fire('click');assert.equal(x.cards[1].hidden,true);x.search.value='casio';x.search.fire('input');assert.ok(!x.empty.hidden);assert.equal(x.count.textContent,'0 categories');x.reset.fire('click');assert.equal(x.count.textContent,'4 categories');assert.equal(x.empty.hidden,true);assert.ok(x.search.focused);x.search.value='smartphones';x.search.fire('input');assert.equal(x.count.textContent,'1 category');});
@@ -56,7 +56,54 @@ test('gift items enquiry is preselected and can be previewed',()=>{let x=boot('?
 test('old mobile exchange enquiry collects optional condition and desired new phone only for exchange',()=>{let x=boot('?interest=Exchange');assert.equal(x.interest.value,'Exchange');assert.equal(x.exchangeFields.hidden,false);assert.equal(x.exchangeCondition.disabled,false);assert.equal(x.exchangeNew.disabled,false);assert.ok(x.modelLabel.textContent.includes('Old mobile'));x.model.value='Old phone';x.exchangeCondition.value='Working';x.exchangeNew.value='New phone';x.form.fire('submit');assert.ok(x.previewCopy.textContent.includes('Old mobile brand / model: Old phone'));assert.ok(x.previewCopy.textContent.includes('Old mobile condition: Working'));assert.ok(x.previewCopy.textContent.includes('New phone of interest: New phone'));x.exchangeCondition.fire('change');assert.ok(x.preview.hidden);x.interest.value='Accessories';x.interest.fire('input');assert.ok(x.exchangeFields.hidden && x.exchangeCondition.disabled && x.exchangeNew.disabled);x.form.fire('submit');assert.ok(!x.previewCopy.textContent.includes('New phone of interest'));assert.ok(!x.previewCopy.textContent.includes('Old mobile condition'));});
 
 test('five-slide carousel supports arrows, dots, wrapping and inactive slide accessibility',()=>{const x=boot('',true,true);assert.equal(x.controls.hidden,false);assert.equal(x.counter.textContent,'1 / 5');assert.equal(x.slides[0].inert,false);assert.equal(x.slides[1].inert,true);x.prev.fire('click');assert.equal(x.counter.textContent,'5 / 5');assert.equal(x.slides[4].inert,false);assert.equal(x.slides[0].getAttribute('aria-hidden'),'true');assert.equal(x.dots[4].getAttribute('aria-current'),'true');x.next.fire('click');assert.equal(x.counter.textContent,'1 / 5');x.dots[2].fire('click');assert.equal(x.counter.textContent,'3 / 5');assert.ok(x.status.textContent.includes('3 of 5'));});
-test('carousel autoplay is pausable, restarts deliberately and respects reduced motion',()=>{const x=boot('',false,true);assert.equal(x.getTimer().ms,7000);x.advanceTimer();assert.equal(x.counter.textContent,'2 / 5');assert.equal(x.status.textContent,'');x.slider.fire('pointerenter',{pointerType:'mouse'});assert.equal(x.getTimer(),null);x.slider.fire('pointerleave');assert.ok(x.getTimer());x.play.fire('click');assert.equal(x.getTimer(),null);assert.equal(x.play.getAttribute('aria-label'),'Play slideshow');x.play.fire('click');assert.ok(x.getTimer());x.slider.fire('focusin');assert.equal(x.getTimer(),null);x.slider.fire('focusout',{relatedTarget:{}});assert.ok(x.getTimer());x.document.hidden=true;x.document.fire('visibilitychange');assert.equal(x.getTimer(),null);x.document.hidden=false;x.document.fire('visibilitychange');assert.ok(x.getTimer());x.next.fire('click');assert.equal(x.getTimer(),null);const y=boot('',true,true);assert.equal(y.getTimer(),null);assert.equal(y.play.getAttribute('aria-label'),'Play slideshow');});
+test('carousel advances under idle pointer, pauses for actions and keeps remaining time',()=>{
+  const x=boot('',false,true);
+  assert.equal(x.getTimer().ms,6000);
+  assert.ok(x.slider.classList.contains('is-rotating'));
+  x.stage.fire('pointerover',{pointerType:'mouse',target:x.stage});
+  assert.ok(x.getTimer());
+  x.advanceTimer();
+  assert.equal(x.counter.textContent,'2 / 5');
+  assert.ok(x.slides[1].classList.contains('is-entering-next'));
+  assert.ok(x.slides[0].classList.contains('is-exiting-next'));
+  assert.equal(x.status.textContent,'');
+  const cta=element({closest:()=>cta});
+  x.stage.contains=t=>t===x.stage || t===cta;
+  x.advanceTime(2000);
+  x.stage.fire('pointerover',{pointerType:'mouse',target:cta});
+  assert.equal(x.getTimer(),null);
+  assert.ok(!x.slider.classList.contains('is-rotating'));
+  x.stage.fire('pointerout',{pointerType:'mouse',relatedTarget:x.stage});
+  assert.equal(x.getTimer().ms,4000);
+  x.play.fire('click');assert.equal(x.getTimer(),null);
+  assert.equal(x.play.getAttribute('aria-label'),'Play slideshow');
+  x.play.fire('click');assert.equal(x.getTimer().ms,4000);
+  x.slider.fire('focusin',{target:element({matches:()=>true})});
+  assert.equal(x.getTimer(),null);
+  x.slider.fire('focusout',{relatedTarget:{}});assert.ok(x.getTimer());
+  x.document.hidden=true;x.document.fire('visibilitychange');assert.equal(x.getTimer(),null);
+  x.document.hidden=false;x.document.fire('visibilitychange');assert.ok(x.getTimer());
+  x.next.fire('click');assert.equal(x.getTimer().ms,6000);
+  assert.equal(x.counter.textContent,'3 / 5');
+  x.play.fire('click');x.prev.fire('click');assert.equal(x.getTimer(),null);
+  assert.ok(x.slides[1].classList.contains('is-entering-prev'));
+  const y=boot('',true,true);assert.equal(y.getTimer(),null);
+  assert.equal(y.play.getAttribute('aria-label'),'Play slideshow');
+});
+test('touch swipe pauses while dragging and restarts autoplay after selection',()=>{
+  const x=boot('',false,true);
+  x.stage.fire('touchstart',{touches:[{clientX:260,clientY:70}]});
+  assert.equal(x.getTimer(),null);
+  x.stage.fire('touchend',{changedTouches:[{clientX:100,clientY:80}]});
+  assert.equal(x.counter.textContent,'2 / 5');assert.equal(x.getTimer().ms,6000);
+  x.advanceTime(1000);
+  x.stage.fire('touchstart',{touches:[{clientX:100,clientY:70}]});
+  x.stage.fire('touchcancel');assert.equal(x.getTimer().ms,5000);
+  x.play.fire('click');
+  x.stage.fire('touchstart',{touches:[{clientX:100,clientY:70}]});
+  x.stage.fire('touchend',{changedTouches:[{clientX:260,clientY:80}]});
+  assert.equal(x.counter.textContent,'1 / 5');assert.equal(x.getTimer(),null);
+});
 test('carousel keyboard navigation and horizontal touch swipes work without trapping vertical scroll',()=>{const x=boot('',true,true);x.slider.fire('keydown',{key:'ArrowRight',target:x.controls});assert.equal(x.counter.textContent,'2 / 5');x.stage.fire('touchstart',{touches:[{clientX:250,clientY:70}]});x.stage.fire('touchend',{changedTouches:[{clientX:110,clientY:90}]});assert.equal(x.counter.textContent,'3 / 5');x.stage.fire('touchstart',{touches:[{clientX:230,clientY:50}]});x.stage.fire('touchend',{changedTouches:[{clientX:210,clientY:170}]});assert.equal(x.counter.textContent,'3 / 5');});
 
 test('same-page category links reveal hidden cards and reset search; hash changes also restore categories',()=>{const x=boot();x.watch.fire('click');x.search.value='casio';x.search.fire('input');assert.ok(x.cards[2].hidden);const link=element();link.setAttribute('href','/collection#mobile-accessories');x.document.fire('click',{target:{closest:()=>link}});assert.equal(x.count.textContent,'4 categories');assert.equal(x.search.value,'');assert.ok(!x.cards[2].hidden);x.watch.fire('click');x.window.location.hash='#gift-items';x.window.fire('hashchange');assert.ok(!x.cards[3].hidden);assert.equal(x.count.textContent,'4 categories');});
