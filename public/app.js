@@ -1,10 +1,99 @@
-const menu=document.querySelector('.menu-toggle'), nav=document.querySelector('#navigation');
-menu.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expanded')==='true'; menu.setAttribute('aria-expanded',String(!expanded)); menu.setAttribute('aria-label',expanded?'Open navigation':'Close navigation');nav.classList.toggle('open',!expanded)});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')}));
-const filters=[...document.querySelectorAll('.filter')], cards=[...document.querySelectorAll('.category')];
-filters.forEach(b=>b.addEventListener('click',()=>{filters.forEach(f=>{const active=f===b;f.classList.toggle('active',active);f.setAttribute('aria-pressed',String(active))}); cards.forEach(c=>c.hidden=b.dataset.filter!=='all'&&c.dataset.category!==b.dataset.filter)}));
-const interest=document.querySelector('#interest'),message=document.querySelector('#message'),preview=document.querySelector('#message-preview');
-document.querySelectorAll('.enquiry-button').forEach(b=>b.addEventListener('click',()=>{interest.value=b.dataset.interest;preview.hidden=true;document.querySelector('#enquiry').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});interest.focus({preventScroll:true})}));
-[interest,message].forEach(e=>e.addEventListener('input',()=>preview.hidden=true));
-document.querySelector('#enquiry-form').addEventListener('submit',e=>{e.preventDefault();const body='Hello KP Times & Mobiles! I would like to enquire about '+interest.value+'.'+(message.value.trim()?'\n'+message.value.trim():'');document.querySelector('#preview-copy').textContent=body;document.querySelector('#wa-link').href='https://wa.me/919849835925?text='+encodeURIComponent(body);preview.hidden=false;document.querySelector('#wa-link').focus()});
-document.querySelector('#year').textContent=new Date().getFullYear();
+(() => {
+  'use strict';
+  const doc = document;
+  const menu = doc.querySelector('.menu-toggle');
+  const nav = doc.querySelector('#navigation');
+  if (menu && nav) {
+    function setMenu(open) {
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      nav.classList.toggle('open', open);
+    }
+    menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+    nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    doc.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+        setMenu(false); menu.focus();
+      }
+    });
+  }
+  doc.querySelectorAll('.year').forEach(node => { node.textContent = new Date().getFullYear(); });
+  const filters = [...doc.querySelectorAll('.filter')];
+  const search = doc.querySelector('#catalog-search');
+  const cards = [...doc.querySelectorAll('#catalog .category')];
+  const count = doc.querySelector('#catalog-count');
+  const empty = doc.querySelector('#catalog-empty');
+  const reset = doc.querySelector('#catalog-reset');
+  if (filters.length && search && cards.length && count && empty) {
+    let selected = 'all';
+    function applyFilters() {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const card of cards) {
+        const allowed = selected === 'all' || card.dataset.category === selected;
+        const matches = words.every(word => card.dataset.search.includes(word));
+        card.hidden = !(allowed && matches);
+        if (!card.hidden) visible++;
+      }
+      count.textContent = visible + (visible === 1 ? ' category' : ' categories');
+      empty.hidden = visible > 0;
+      filters.forEach(button => {
+        const active = button.dataset.filter === selected;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+    filters.forEach(button => button.addEventListener('click', () => {
+      selected = button.dataset.filter; applyFilters();
+    }));
+    search.addEventListener('input', applyFilters);
+    if (reset) reset.addEventListener('click', () => { selected = 'all'; search.value = ''; applyFilters(); search.focus(); });
+    applyFilters();
+  }
+  const form = doc.querySelector('#enquiry-form');
+  if (form) {
+    const interest = doc.querySelector('#interest');
+    const model = doc.querySelector('#model');
+    const message = doc.querySelector('#message');
+    const preview = doc.querySelector('#message-preview');
+    const previewCopy = doc.querySelector('#preview-copy');
+    const waLink = doc.querySelector('#wa-link');
+    const copy = doc.querySelector('#copy-message');
+    const copyStatus = doc.querySelector('#copy-status');
+    const query = new URLSearchParams(window.location.search);
+    const requested = query.get('interest');
+    if (requested && Array.from(interest.options).some(option => option.value === requested)) {
+      interest.value = requested;
+    }
+    const brand = query.get('brand');
+    if (brand) model.value = brand.slice(0, 80);
+    function clearPreview() { preview.hidden = true; copyStatus.textContent = ''; }
+    [interest, model, message].forEach(input => input.addEventListener('input', clearPreview));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!interest.value) { interest.focus(); return; }
+      const body = [
+        'Hello KP Times & Mobiles!',
+        'I would like to enquire about: ' + interest.value + '.',
+        model.value.trim() && 'Brand / model: ' + model.value.trim(),
+        message.value.trim() && 'Question: ' + message.value.trim(),
+        'Please share the current details. Thank you!'
+      ].filter(Boolean).join('\n');
+      previewCopy.textContent = body;
+      waLink.href = 'https://wa.me/919849835925?text=' + encodeURIComponent(body);
+      copyStatus.textContent = '';
+      preview.hidden = false;
+      waLink.focus({preventScroll:true});
+      preview.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+    });
+    copy.addEventListener('click', async () => {
+      try {
+        if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(previewCopy.textContent);
+        copyStatus.textContent = 'Message copied.';
+      } catch {
+        copyStatus.textContent = 'Please select and copy the message above.';
+      }
+    });
+  }
+})();

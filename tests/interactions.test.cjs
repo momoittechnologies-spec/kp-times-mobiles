@@ -1,0 +1,33 @@
+// Dependency-free interaction tests using a minimal DOM event harness.
+// Tests application logic; not a browser layout / accessibility audit.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+function element(props={}) {
+  const attrs = new Map(), events = {}, classes = new Set();
+  return {value:'',hidden:false,dataset:{},textContent:'',options:[],focused:false,scrolled:false,...props,
+    setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),
+    addEventListener:(k,f)=>events[k]=f,fire:(k,params={})=>events[k]?.({preventDefault(){},...params}),
+    classList:{toggle:(c,on)=>on?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},
+    focus(){this.focused=true},scrollIntoView(){this.scrolled=true},querySelectorAll(){return []}
+  };
+}
+function boot(searchString='') {
+  const menu=element(),nav=element(),all=element({dataset:{filter:'all'}}),mobile=element({dataset:{filter:'mobile'}}),watch=element({dataset:{filter:'watch'}});
+  const cards=[element({dataset:{category:'mobile',search:'smartphones vivo android'}}),element({dataset:{category:'watch',search:'watches casio'}})];
+  const search=element(),count=element(),empty=element(),reset=element(),form=element();
+  const interest=element({options:[{value:''},{value:'Smartphones'},{value:'Mobile repair'}]});
+  const model=element(),message=element(),preview=element({hidden:true}),previewCopy=element(),waLink=element(),copy=element(),copyStatus=element();
+  const ids={'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
+  const document={querySelector:k=>ids[k]||null,querySelectorAll:k=>k==='.filter'?[all,mobile,watch]:k==='#catalog .category'?cards:[],addEventListener(){}};
+  let copied='';
+  vm.runInNewContext(source,{document,window:{location:{search:searchString},matchMedia:()=>({matches:true})},navigator:{clipboard:{writeText:async s=>{copied=s}}},URLSearchParams,encodeURIComponent,Date});
+  return {menu,nav,all,mobile,watch,cards,search,count,empty,reset,form,interest,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
+}
+test('mobile menu opens and closes',()=>{let x=boot();x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'true');assert.ok(x.nav.classList.contains('open'));x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'false');assert.ok(!x.nav.classList.contains('open'))});
+test('category and text filters intersect; reset restores categories',()=>{let x=boot();assert.equal(x.count.textContent,'2 categories');x.mobile.fire('click');assert.equal(x.cards[1].hidden,true);x.search.value='casio';x.search.fire('input');assert.ok(!x.empty.hidden);assert.equal(x.count.textContent,'0 categories');x.reset.fire('click');assert.equal(x.count.textContent,'2 categories');assert.equal(x.empty.hidden,true);assert.ok(x.search.focused);x.search.value='smartphones';x.search.fire('input');assert.equal(x.count.textContent,'1 category');});
+test('source brand and interest are prefilled; form encodes content, previews, copies, and resets',async()=>{let x=boot('?interest=Smartphones&brand=Vivo');assert.equal(x.interest.value,'Smartphones');assert.equal(x.model.value,'Vivo');x.message.value='Price & availability?';x.form.fire('submit');assert.ok(!x.preview.hidden);assert.ok(x.waLink.href.startsWith('https://wa.me/919849835925?text='));assert.ok(decodeURIComponent(x.waLink.href).includes('Price & availability?'));assert.ok(x.previewCopy.textContent.includes('Vivo'));await x.copy.fire('click');assert.equal(x.getCopied(),x.previewCopy.textContent);x.message.fire('input');assert.ok(x.preview.hidden)});
+test('unrecognized query interest is not accepted',()=>{let x=boot('?interest=unknown');assert.equal(x.interest.value,'');x.form.fire('submit');assert.ok(x.preview.hidden)});
