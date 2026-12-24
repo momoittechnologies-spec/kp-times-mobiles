@@ -12,8 +12,9 @@ Open http://localhost:8000. Use a local server for the most representative previ
 - Home: branded hero, scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
 - Explore: searchable and filterable category catalogue and illustrated manufacturer-logo brand enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
-- Offers: current deal, exchange and EMI enquiries without fictitious prices.
-- Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder.
+- Offers & EMI: current deal and exchange enquiries, a dedicated smartphone finance section, provider-specific enquiries, and clear eligibility/terms notices. No fictitious prices or loan terms.
+- Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries.
+- All pages include a refreshed footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
 - Keyboard accessible mobile navigation, native FAQ accordions and reduced-motion support.
 
@@ -25,6 +26,17 @@ Manufacturer marks used for product identification, not an assertion of authoriz
 - [Xiaomi horizontal logo](https://commons.wikimedia.org/wiki/File:Xiaomi_logo_horizontal_(2021-).svg)
 - [Motorola logo](https://commons.wikimedia.org/wiki/File:Motorola_new_logo.svg)
 - [CASIO logo](https://commons.wikimedia.org/wiki/File:Casio_logo.svg)
+
+## Mobile finance
+The project owner confirmed in-store financing options for iPhones and Android smartphones via Bajaj Finance, HDB Financial Services, TVS Credit, Poonawalla Fincorp and other available providers. No interest rates, down payments, fees, approval times, guarantees or specific offers are advertised. The site is an informational catalogue and enquiry service, not a loan application or lender. Confirm current provider arrangements, marks, eligibility, terms, and customer disclosures with the showroom and each provider before final client sign-off.
+
+Locally hosted finance-provider logo artwork:
+- Bajaj Finance: [Finmarks logo asset](https://www.finmarks.org/entities/bajaj-finance/), [current brand identity](https://www.bajajfinserv.in/finserv-digital-annual-report-fy26/our-refreshed-brand-identity.html)
+- HDB Financial Services: [HDB website logo](https://www.hdbfs.com/sites/default/files/images/logo_2021.svg)
+- TVS Credit: [TVS Credit website logo](https://www.tvscredit.com/wp-content/uploads/2025/03/tvs_credit_logo.svg)
+- Poonawalla Fincorp: [Poonawalla website logo](https://poonawallafincorp.com/documents/d/poonawalla-fincorp/logo)
+
+All marks belong to their owners and are presented for provider identification; their use does not imply an exclusive partnership or endorsement.
 
 ## Cloudflare Pages configuration
 Repository: https://github.com/momoittechnologies-spec/kp-times-mobiles

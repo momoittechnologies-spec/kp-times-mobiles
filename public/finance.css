@@ -1,0 +1,172 @@
+/* Financing showroom and footer — a cohesive extension of the glossy system. */
+.finance-section { padding-top: 10px; }
+.inner-hero + .finance-section { padding-top: 45px; }
+.finance-panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: 1.12fr 1fr; gap: 28px 42px;
+  align-items: center; padding: clamp(24px,4vw,48px);
+  background: radial-gradient(ellipse at 92% 0%,#244fa4 0%,transparent 65%),
+    linear-gradient(145deg,#08152f,#112c5e 80%,#102044);
+  border: 1px solid #7394ce67; border-radius: 26px;
+  box-shadow: 0 18px 42px #10254e25, inset 0 1px 0 #ffffff34; color: #fff;
+}
+.finance-panel:after {
+  content: ""; position: absolute; pointer-events: none; inset: 0;
+  border-radius: inherit; box-shadow: inset 0 -2px 0 #eac15a88;
+}
+.finance-panel h2 {
+  color: #fff; font-size: clamp(33px,4.2vw,56px); line-height: 1.07;
+  letter-spacing: -.045em; margin-bottom: 16px;
+}
+.finance-panel .kicker { color: #ffe28b; }
+.finance-copy>p:not(.kicker) { color: #dee8ff; font-size: 16px; max-width: 480px; }
+.finance-copy .actions { margin-top: 22px; }
+.finance-device-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+.finance-device-links a {
+  display: inline-flex; align-items: center; gap: 6px; color: #f2f6ff; font-size: 13px; font-weight: 680;
+  background: linear-gradient(160deg,#ffffff22,#ffffff08); border: 1px solid #adc8f745;
+  padding: 7px 14px; border-radius: 999px;
+}
+.finance-device-links a:hover { color: #ffe28b; border-color: #ffe28b80; }
+.finance-device-links a span { color: #ffdb63; }
+.finance-provider-panel {
+  border: 1px solid #bed4fc43; background: linear-gradient(145deg,#ffffff1b,#ffffff09);
+  border-radius: 20px; padding: 20px; box-shadow: inset 0 1px 0 #ffffff19;
+}
+.finance-provider-panel h3 { font-size: 16px; color: #f2f6ff; margin-bottom: 14px; letter-spacing: 0; font-weight: 700; }
+.finance-providers,.footer-finance-logos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.finance-logo-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  background: linear-gradient(175deg,#fff 0%,#fff 55%,#eff4fc 100%); border: 1px solid #e1e9f3;
+  border-radius: 12px; padding: 14px 12px 11px; min-width: 0;
+  box-shadow: 0 4px 12px #08142623,inset 0 1px 0 #fff;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.finance-logo-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px #050f3044; border-color: #edc458; }
+.finance-logo-card img { width: 100%; height: 43px; max-width: 160px; object-fit: contain; }
+.finance-logo-card>span { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; text-align: center; color: #17335f; font-size: 11px; font-weight: 730; line-height: 1.2; }
+.finance-logo-card>span span { color: #1e54bf; }
+.finance-provider-panel>p { color: #c9d9f8; font-size: 12px; margin-top: 11px; }
+.finance-terms {
+  grid-column: 1/-1; margin: 0; border-top: 1px solid #b8cbed36; padding-top: 15px;
+  color: #cbd9f4; font-size: 12px; line-height: 1.6;
+}
+.finance-process { padding-top: 0; }
+.finance-process-note { color: var(--muted); font-size: 12px; margin-top: 15px; }
+.collection-finance { padding-block: 0 40px; }
+.collection-finance-panel {
+  display: flex; gap: 25px; align-items: center; justify-content: space-between;
+  padding: 27px 32px; border-radius: var(--radius); border: 1px solid #cddbf2; background: var(--glass);
+  box-shadow: var(--shadow); border-left: 4px solid var(--gold-deep);
+}
+.collection-finance-panel h2 { font-size: clamp(27px,3vw,37px); }
+.collection-finance-panel p:not(.kicker) { color: var(--muted); margin-top: 8px; }
+.collection-finance-panel .btn { flex-shrink: 0; white-space: nowrap; }
+.finance-select { display: grid; gap: 8px; padding: 12px; background: #eaf1fc; border-radius: 11px; border: 1px solid #ccd9ef; }
+.finance-select label { margin-top: 0; }
+
+/* Footer: finance options, showroom information, quick help and agency credit. */
+.footer {
+  padding: 38px 0 18px;
+  background: radial-gradient(ellipse at 85% 0%,#2450a2 0%,transparent 57%),linear-gradient(135deg,#08142e,#0e244d 67%,#06122e);
+  border-top: 2px solid #eac452;
+}
+.footer-finance {
+  display: grid; grid-template-columns: minmax(220px,.85fr) minmax(0,1.5fr);
+  gap: 24px; align-items: center;
+  padding: 24px; border-radius: 20px;
+  border: 1px solid #96b2eb49; background: linear-gradient(160deg,#ffffff12,#ffffff05);
+  box-shadow: inset 0 1px 0 #ffffff25,0 10px 25px #030b2421;
+  margin-bottom: 33px;
+}
+.footer-finance .kicker { font-size: 10px; color: #ffe28b; margin: 0 0 8px; }
+.footer-finance h2 { font-size: clamp(24px,2.35vw,34px); letter-spacing: -.04em; line-height: 1.1; margin: 0 0 9px; }
+.footer-finance-intro>p:not(.kicker) { color: #d8e3fb; margin: 0 0 11px; font-size: 13px; }
+.footer-finance-link,.footer-direction {
+  display: inline-flex; align-items: center; gap: 8px; color: #ffdf75; font-size: 13px; font-weight: 740;
+}
+.footer-finance-link:hover,.footer-direction:hover { text-decoration: underline; text-underline-offset: 3px; }
+.footer-finance-logos { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 9px; }
+.footer-finance-logos .finance-logo-card { min-height: 62px; padding: 10px; }
+.footer-finance-logos .finance-logo-card img { height: 35px; max-width: 140px; }
+.footer-finance-partners>p { color: #c1d0ec; font-size: 11px; margin: 10px 0 0; line-height: 1.5; }
+.footer-grid { grid-template-columns: minmax(0,1.28fr) minmax(0,.72fr) minmax(0,1.14fr) minmax(0,1fr); gap: clamp(20px,2.5vw,34px); padding-bottom: 30px; }
+.footer-grid h2 { font-size: 16px; margin: 8px 0 16px; font-weight: 750; letter-spacing: -.01em; color: white; }
+.footer-grid h3 { font-size: 14px; color: #f2f6ff; margin: 15px 0 7px; font-weight: 720; }
+.footer-intro .footer-brand { align-items: center; gap: 9px; }
+.footer-intro .footer-brand img { width: 55px; height: 55px; }
+.footer-intro .footer-brand strong { font-size: clamp(14px,1.38vw,18px); }
+.footer-intro>p { font-size: 14px; line-height: 1.65; margin-top: 17px; max-width: 310px; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
+.footer-socials a { display: inline-flex; align-items: center; padding: 7px 10px; border-radius: 8px; border: 1px solid #bed4ff42; background: #ffffff0a; color: #e2ebff; font-size: 11px; font-weight: 640; }
+.footer-socials a:hover { background: #ffffff18; }
+.footer .footer-links>a { width: fit-content; margin: 9px 0; color: #c9d7f1; font-size: 14px; }
+.footer .footer-links>a:hover,.footer .footer-links>a[aria-current] { color: #ffdd72; }
+.footer-location address { font-style: normal; color: #c1d0ef; font-size: 13px; line-height: 1.7; }
+.footer-grid .footer-location>a { display: inline-flex; margin: 11px 0 0; }
+.footer-location .muted { font-size: 11px; }
+.footer-grid .footer-connect .footer-phone {
+  display: inline-block; font-size: clamp(15px,1.6vw,23px); color: #fff; font-weight: 780; letter-spacing: -.035em; margin: 0 0 7px;
+}
+.footer-connect p { margin: 0 0 13px; font-size: 12px; }
+.footer-grid .footer-connect .btn {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 250px;
+  padding: 10px 13px; min-height: 42px; font-size: 13px; margin-top: 8px;
+}
+.footer-whatsapp { background: linear-gradient(145deg,#239761,#087a46); border-color: #48b982; color: #fff; }
+.footer-whatsapp:hover { color: #fff!important; background: #087a46; }
+.footer-enquire { color: #13213b; background: var(--gold-glass); border-color: #ffe390; }
+.footer-enquire:hover { color: #13213b!important; background: #ffdb63; }
+.footer-bottom { border-top-color: #b4c9fa36; display: flex; gap: 12px; font-size: 11px; align-items: center; }
+.footer-bottom strong { color: #ffdd72; font-weight: 750; letter-spacing: .015em; }
+@media(max-width:1120px) {
+  .footer-finance { grid-template-columns: minmax(200px,.85fr) minmax(0,1.25fr); }
+  .footer-finance-logos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .footer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 28px; }
+  .footer-intro .footer-brand strong { font-size: 18px; }
+  .footer-grid .footer-connect .btn { max-width: 300px; }
+  .footer-grid .footer-connect .footer-phone { font-size: 21px; }
+}
+@media(max-width:850px) {
+  .finance-panel { grid-template-columns: 1fr; gap: 22px; }
+  .finance-copy>p:not(.kicker) { max-width: none; }
+  .finance-provider-panel { padding: 18px; }
+  .finance-terms { padding-top: 14px; }
+  .collection-finance-panel { flex-direction: column; align-items: flex-start; gap: 15px; }
+  .footer-finance { grid-template-columns: 1fr; gap: 17px; }
+  .footer-finance-logos { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:560px) {
+  .finance-section { padding-top: 4px; }
+  .inner-hero + .finance-section { padding-top: 30px; }
+  .finance-panel { border-radius: 20px; padding: 22px 17px; gap: 20px; }
+  .finance-panel h2 { font-size: clamp(32px,9vw,43px); }
+  .finance-copy>p:not(.kicker) { font-size: 14px; }
+  .finance-copy .actions { gap: 10px; }
+  .finance-copy .actions .btn { flex: 1 1 100%; }
+  .finance-provider-panel { padding: 14px 11px; }
+  .finance-provider-panel h3 { font-size: 14px; }
+  .finance-providers { gap: 8px; }
+  .finance-logo-card { min-height: 82px; padding: 12px 7px 8px; }
+  .finance-logo-card img { height: 35px; }
+  .finance-logo-card>span { font-size: 10px; }
+  .finance-terms { font-size: 11px; }
+  .collection-finance-panel { padding: 22px; }
+  .collection-finance-panel .btn { width: 100%; }
+  .footer { padding-top: 25px; padding-bottom: 85px; }
+  .footer-finance { padding: 19px 15px; margin-bottom: 25px; }
+  .footer-finance h2 { font-size: 27px; }
+  .footer-finance-logos { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .footer-finance-logos .finance-logo-card { min-height: 60px; }
+  .footer-grid { gap: 23px 17px; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
+  .footer-intro, .footer-grid .footer-connect { grid-column: 1/-1; }
+  .footer-connect { border-top: 1px solid #b4c9fa36; padding-top: 14px; }
+  .footer-grid .footer-connect .btn { max-width: none; }
+  .footer-grid h2 { margin-bottom: 11px; }
+  .footer-socials { margin-top: 10px; }
+  .footer-bottom { display: grid; font-size: 11px; gap: 9px; }
+}
+@media(max-width:350px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-intro .footer-brand strong { font-size: 15px; }
+}

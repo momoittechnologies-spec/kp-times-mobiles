@@ -71,6 +71,8 @@
   if (form) {
     const interest = doc.querySelector('#interest');
     const model = doc.querySelector('#model');
+    const financeSelect = doc.querySelector('#finance-select');
+    const financeProvider = doc.querySelector('#finance-provider');
     const message = doc.querySelector('#message');
     const preview = doc.querySelector('#message-preview');
     const previewCopy = doc.querySelector('#preview-copy');
@@ -84,6 +86,19 @@
     }
     const brand = query.get('brand');
     if (brand) model.value = brand.slice(0, 80);
+    if (financeSelect && financeProvider) {
+      const provider = query.get('provider');
+      if (provider && Array.from(financeProvider.options).some(option => option.value === provider)) financeProvider.value = provider;
+      const updateFinance = () => {
+        const enabled = interest.value === 'EMI';
+        financeSelect.hidden = !enabled;
+        financeProvider.disabled = !enabled;
+      };
+      interest.addEventListener('input', updateFinance);
+      interest.addEventListener('change', updateFinance);
+      financeProvider.addEventListener('change', clearPreview);
+      updateFinance();
+    }
     function clearPreview() { preview.hidden = true; copyStatus.textContent = ''; }
     [interest, model, message].forEach(input => input.addEventListener('input', clearPreview));
     form.addEventListener('submit', e => {
@@ -93,6 +108,7 @@
         'Hello KP Times & Mobiles!',
         'I would like to enquire about: ' + interest.value + '.',
         model.value.trim() && 'Brand / model: ' + model.value.trim(),
+        interest.value === 'EMI' && financeProvider && financeProvider.value && 'Preferred finance provider: ' + financeProvider.value,
         message.value.trim() && 'Question: ' + message.value.trim(),
         'Please share the current details. Thank you!'
       ].filter(Boolean).join('\n');

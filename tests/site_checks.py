@@ -34,10 +34,15 @@ for name,page in pages.items():
         if u.query and target=='contact.html':
             interest=parse_qs(u.query).get('interest',[''])[0]
             assert f'<option>{interest}</option>' in (ROOT/target).read_text(),(name,ref)
+            if 'provider' in parse_qs(u.query):
+                provider=parse_qs(u.query)['provider'][0]
+                assert interest=='EMI' and f'<option>{provider}</option>' in (ROOT/target).read_text(),(name,ref)
     assert 'assets/logo.webp' in page.path.read_text(),name
     assert page.path.read_text().count('<strong>KP TIMES <span>&amp; MOBILES</span></strong>')==2,name
-    assert 'gloss.css' in page.path.read_text(),name
-css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()
+    assert 'gloss.css' in page.path.read_text() and 'finance.css' in page.path.read_text(),name
+    assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
+    assert all(f'assets/finance/{logo}.svg' in page.path.read_text() for logo in ('bajaj','hdb','tvs','poonawalla')),name
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
 for asset in (ROOT/'assets').glob('*.webp'):
@@ -50,7 +55,12 @@ for logo in logos:
     logo_path=f'assets/brands/{logo}.svg'
     assert index.count(logo_path)==2,logo
     assert (ROOT/'collection.html').read_text().count(logo_path)==1,logo
-    svg=ET.parse(ROOT/logo_path).getroot()
+assert {p.stem for p in (ROOT/'assets'/'finance').glob('*.svg')}=={'bajaj','hdb','tvs','poonawalla'}
+assert 'home-finance' in pages['index.html'].ids and 'finance' in pages['offers.html'].ids
+assert 'finance-provider' in pages['contact.html'].ids
+for asset in (ROOT/'assets').rglob('*.svg'):
+    logo=asset.name
+    svg=ET.parse(asset).getroot()
     assert svg.tag=='{http://www.w3.org/2000/svg}svg'
     for el in svg.iter():
         assert el.tag.split('}')[-1].lower() not in {'script','foreignobject','image','iframe'},logo
@@ -63,4 +73,4 @@ assert json.loads(ld)['foundingDate']=='2002'
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
 assert "Build output directory: public" in (ROOT.parent/'README.md').read_text()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 6 safe SVG brand assets, single-line brand markup, marquee, and security header hash.")
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 10 safe SVG brand and finance-provider assets, single-line brand markup, marquee, and security header hash.")
