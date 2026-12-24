@@ -93,4 +93,17 @@ assert (ROOT/'assets'/'watches'/'casio-vintage.webp').is_file()
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
 assert "Build output directory: public" in (ROOT.parent/'README.md').read_text()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation and security header hash.")
+assert {'home-exchange','gift-items'} <= pages['index.html'].ids
+assert {'mobile-accessories','gift-items','catalog'} <= pages['collection.html'].ids
+assert 'exchange' in pages['offers.html'].ids
+assert {'exchange-fields','exchange-condition','exchange-new','model-label'} <= pages['contact.html'].ids
+assert 'data-filter="gift"' in pages['collection.html'].path.read_text()
+assert '5 categories' in pages['collection.html'].path.read_text()
+assert 'interest=Gift%20items#enquiry' in index
+for name,page in pages.items():
+    assert 'collection.html#gift-items' in page.path.read_text(),name
+    assert 'collection.html#mobile-accessories' in page.path.read_text(),name
+    assert 'offers.html#exchange' in page.path.read_text(),name
+for asset in ('gifts.webp','exchange.webp'):
+    assert (ROOT/'assets'/'retail'/asset).is_file()
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries and security header hash.")

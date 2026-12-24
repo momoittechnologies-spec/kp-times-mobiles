@@ -167,3 +167,64 @@ h1,h2,h3 { font-weight:800; letter-spacing:-.044em; }
 .hero-watch-link:hover { color:#fff0aa; border-color:#fff0aa; }
 .hero-watch-link + .hero-proof { margin-top:18px; }
 @media(max-width:560px) { .hero-watch-link { font-size:12px; margin-top:12px; } }
+
+/* Expanded retail range and in-store mobile exchange */
+.hero-quick-links { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; margin-top:18px; }
+.hero-quick-links .hero-watch-link { margin-top:0; white-space:normal; }
+.hero-quick-links+.hero-proof { margin-top:18px; }
+.retail-category-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.retail-category-grid .category { min-width:0; }
+.retail-category-grid .category-info { padding:18px; }
+.retail-category-grid .category-photo.gift {
+  background: #eee5d7 url("assets/retail/gifts.webp") center/cover no-repeat;
+}
+.exchange-section { padding-block:36px; }
+.exchange-home { padding-top:0; padding-bottom:8px; }
+.exchange-panel {
+  display:grid; grid-template-columns:1.05fr .95fr; align-items:center; gap:clamp(24px,4.5vw,62px);
+  padding:clamp(26px,4.2vw,50px); border-radius:26px; overflow:hidden;
+  color:white; border:1px solid #91ade65c;
+  background:radial-gradient(ellipse at 95% 15%,#234b9b,transparent 58%),linear-gradient(145deg,#07142e,#0b224d);
+  box-shadow:0 17px 42px #132c5a2e,inset 0 1px 0 #ffffff28,inset 0 -2px 0 #ebc45a90;
+}
+.exchange-copy h2 { color:white; font-size:clamp(38px,4.6vw,64px); line-height:1.04; margin-bottom:16px; }
+.exchange-copy p:not(.kicker,.exchange-note) { color:#dce7ff; max-width:535px; margin-bottom:22px; }
+.exchange-copy .actions { flex-wrap:wrap; gap:10px; }
+.exchange-copy .exchange-note { color:#c9d8f4; font-size:12px; margin-top:16px; max-width:535px; }
+.exchange-photo { position:relative; margin:0; min-width:0; }
+.exchange-photo img {
+  width:100%; height:auto; aspect-ratio:3/2; object-fit:cover; border-radius:17px;
+  border:1px solid #7994c575; box-shadow:0 14px 30px #030d2c55;
+}
+.exchange-photo figcaption { color:#c9d8f4; font-size:11px; text-align:right; margin-top:8px; }
+.exchange-process { padding-top:10px; }
+.exchange-advice { color:var(--muted); font-size:13px; margin:18px 0 20px; max-width:850px; }
+.deal-art.art-exchange { background:#0e2149 url("assets/retail/exchange.webp") center/cover no-repeat; }
+.exchange-fields { display:grid; gap:8px; padding:14px; margin:4px 0 16px; border:1px solid #dce5f2; border-radius:12px; background:#f3f6fc; }
+.exchange-fields[hidden] { display:none; }
+.exchange-fields label { margin:0; }
+.exchange-fields .form-note { margin:3px 0 0; }
+#gift-items,#mobile-accessories,#exchange,#home-exchange { scroll-margin-top:22px; }
+@media(max-width:1199px) {
+  .retail-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:850px) {
+  .retail-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .retail-category-grid .category-info { padding:15px; }
+  .exchange-panel { grid-template-columns:1fr; gap:24px; }
+  .exchange-copy h2 { font-size:clamp(36px,7vw,54px); }
+  .exchange-photo img { max-height:360px; }
+}
+@media(max-width:560px) {
+  .hero-quick-links { margin-top:12px; gap:5px 12px; flex-direction:column; align-items:flex-start; }
+  .hero-quick-links+.hero-proof { margin-top:12px; }
+  .retail-category-grid .category-info { padding:13px; }
+  .exchange-section { padding-block:22px; }
+  .exchange-home { padding-top:0; }
+  .exchange-panel { padding:24px 18px; border-radius:20px; gap:20px; }
+  .exchange-copy .actions .btn { flex:1 1 100%; }
+  .exchange-copy h2 { font-size:clamp(34px,9vw,46px); }
+  .exchange-photo img { border-radius:13px; }
+  .exchange-process { padding-top:14px; }
+}
+@media(max-width:350px) { .retail-category-grid { grid-template-columns:1fr; } }

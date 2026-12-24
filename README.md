@@ -10,11 +10,11 @@ Open http://localhost:8000. Use a local server for the most representative previ
 
 ## Pages and features
 - Home: branded hero, scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
-- Explore: searchable and filterable category catalogue and illustrated manufacturer-logo brand enquiries.
+- Explore: searchable and filterable category catalogue, mobile accessories and gift items, and illustrated manufacturer-logo brand enquiries.
 - Watches: dedicated authorized-brand section, realistic watch display illustration, Casio Vintage starting-price feature and brand-specific enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
-- Offers & EMI: current deal and exchange enquiries, a dedicated smartphone finance section, provider-specific enquiries, and clear eligibility/terms notices. No fictitious prices or loan terms.
-- Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries.
+- Offers & EMI: current deals, a dedicated old-mobile exchange promotion and enquiry process, a smartphone finance section, provider-specific enquiries, and clear eligibility/terms notices. No fictitious prices or loan terms.
+- Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries and old mobile model, condition and desired new phone for exchange enquiries.
 - All pages include a refreshed footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
 - Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, native FAQ accordions and reduced-motion support.
@@ -40,6 +40,9 @@ Locally hosted official watch-brand artwork:
 - POZE by Sonata and vyb by Fastrack are displayed using their names in text, not recreated logo artwork.
 - [Casio A158WA-1 representative product image](https://www.casio.com/content/dam/casio/product-info/locales/hk/zh-hk/timepiece/product/watch/A/A1/A15/A158WA-1/assets/A158WA-1_06.jpg.transform/main-visual-sp/image.jpg) sourced from the [manufacturer product page](https://www.casio.com/hk/watches/casio/product.A158WA-1/); image resized and encoded for the web. Model-specific price and availability are not claimed.
 - Watch hero is a generated editorial illustration; it is not actual inventory.
+
+## Mobile accessories, gift items and exchanges
+The project owner confirmed that mobile accessories, gift items and old-mobile exchange offers are available in store. Category imagery is generated and illustrative, not a stock list. Accessory types and gifting occasions are enquiry prompts rather than confirmed SKUs. Gift items have an independent catalogue filter, search terms and enquiry category. Exchange details are prepared in the visitor’s browser and reviewed before sending. No guaranteed exchange value, model eligibility, discount, online valuation or automatic acceptance is advertised; the showroom confirms assessment and current offer terms.
 
 ## Mobile finance
 The project owner confirmed in-store financing options for iPhones and Android smartphones via Bajaj Finance, HDB Financial Services, TVS Credit, Poonawalla Fincorp and other available providers. No interest rates, down payments, fees, approval times, guarantees or specific offers are advertised. The site is an informational catalogue and enquiry service, not a loan application or lender. Confirm current provider arrangements, marks, eligibility, terms, and customer disclosures with the showroom and each provider before final client sign-off.

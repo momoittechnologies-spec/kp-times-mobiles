@@ -87,6 +87,10 @@
     const model = doc.querySelector('#model');
     const financeSelect = doc.querySelector('#finance-select');
     const financeProvider = doc.querySelector('#finance-provider');
+    const exchangeFields = doc.querySelector('#exchange-fields');
+    const exchangeCondition = doc.querySelector('#exchange-condition');
+    const exchangeNew = doc.querySelector('#exchange-new');
+    const modelLabel = doc.querySelector('#model-label');
     const message = doc.querySelector('#message');
     const preview = doc.querySelector('#message-preview');
     const previewCopy = doc.querySelector('#preview-copy');
@@ -113,6 +117,22 @@
       financeProvider.addEventListener('change', clearPreview);
       updateFinance();
     }
+    if (exchangeFields && exchangeCondition && exchangeNew && modelLabel) {
+      const updateExchange = () => {
+        const enabled = interest.value === 'Exchange';
+        exchangeFields.hidden = !enabled;
+        exchangeCondition.disabled = !enabled;
+        exchangeNew.disabled = !enabled;
+        modelLabel.textContent = enabled ? 'Old mobile brand or model (optional)' : 'Brand or model (optional)';
+        model.placeholder = enabled ? 'E.g. Samsung Galaxy or iPhone model' : interest.value === 'Gift items' ? 'E.g. Birthday gift or festival gift' : interest.value === 'Accessories' ? 'E.g. Phone case or charger' : 'E.g. iPhone, vivo or Casio Vintage';
+        clearPreview();
+      };
+      interest.addEventListener('input', updateExchange);
+      interest.addEventListener('change', updateExchange);
+      exchangeCondition.addEventListener('change', clearPreview);
+      exchangeNew.addEventListener('input', clearPreview);
+      updateExchange();
+    }
     function clearPreview() { preview.hidden = true; copyStatus.textContent = ''; }
     [interest, model, message].forEach(input => input.addEventListener('input', clearPreview));
     form.addEventListener('submit', e => {
@@ -121,7 +141,9 @@
       const body = [
         'Hello KP Times & Mobiles!',
         'I would like to enquire about: ' + interest.value + '.',
-        model.value.trim() && 'Brand / model: ' + model.value.trim(),
+        model.value.trim() && (interest.value === 'Exchange' ? 'Old mobile brand / model: ' : 'Brand / model: ') + model.value.trim(),
+        interest.value === 'Exchange' && exchangeCondition && exchangeCondition.value && 'Old mobile condition: ' + exchangeCondition.value,
+        interest.value === 'Exchange' && exchangeNew && exchangeNew.value.trim() && 'New phone of interest: ' + exchangeNew.value.trim(),
         interest.value === 'EMI' && financeProvider && financeProvider.value && 'Preferred finance provider: ' + financeProvider.value,
         message.value.trim() && 'Question: ' + message.value.trim(),
         'Please share the current details. Thank you!'
