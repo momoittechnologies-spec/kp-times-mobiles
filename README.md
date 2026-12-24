@@ -1,5 +1,5 @@
 # KP Times & Mobiles
-Premium showroom website by MOMO IT TECHNOLOGIES. Client-supplied blue-and-gold logo, glossy multi-page responsive static site. No framework, dependencies, API keys or build step.
+Premium showroom website by MOMO IT TECHNOLOGIES. Client-supplied blue-and-gold logo updated with the requested tagline, glossy multi-page responsive static site. No framework, dependencies, API keys or build step.
 
 ## Preview locally
 From this folder:
@@ -11,12 +11,14 @@ Open http://localhost:8000. Use a local server for the most representative previ
 ## Pages and features
 - Home: branded hero, scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
 - Explore: searchable and filterable category catalogue and illustrated manufacturer-logo brand enquiries.
+- Watches: dedicated authorized-brand section, realistic watch display illustration, Casio Vintage starting-price feature and brand-specific enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
 - Offers & EMI: current deal and exchange enquiries, a dedicated smartphone finance section, provider-specific enquiries, and clear eligibility/terms notices. No fictitious prices or loan terms.
 - Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries.
 - All pages include a refreshed footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
-- Keyboard accessible mobile navigation, native FAQ accordions and reduced-motion support.
+- Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, native FAQ accordions and reduced-motion support.
+- Self-hosted Manrope variable typeface (Latin and Latin Extended) under the SIL Open Font License; fallback fonts cover additional scripts. See public/assets/fonts/OFL.txt.
 
 ## Brand artwork
 Manufacturer marks used for product identification, not an assertion of authorized dealer status. All trademarks remain the property of their respective owners. Six locally hosted SVG assets are sourced from these Wikimedia Commons files (see each source for attribution and usage information):
@@ -26,6 +28,18 @@ Manufacturer marks used for product identification, not an assertion of authoriz
 - [Xiaomi horizontal logo](https://commons.wikimedia.org/wiki/File:Xiaomi_logo_horizontal_(2021-).svg)
 - [Motorola logo](https://commons.wikimedia.org/wiki/File:Motorola_new_logo.svg)
 - [CASIO logo](https://commons.wikimedia.org/wiki/File:Casio_logo.svg)
+
+## Watches and local offers
+The project owner confirmed authorized dealer status for Titan, Fastrack, SONATA, Ajanta, POZE and vyb, plus Casio Vintage watches starting at ₹1,199. The starting price is a local in-store offer for selected models, not represented as the price of the photographed model. Confirm stock, price, current dealer arrangements and trademark/artwork permissions with the client before final sign-off. The Casio brand is not listed as an authorized dealer relationship.
+
+Locally hosted official watch-brand artwork:
+- [Titan logo](https://www.titan.co.in/on/demandware.static/Sites-Titan-Site/-/default/dw75eb75d2/images/header/titan-logo.svg)
+- [Fastrack logo](https://www.fastrack.in/on/demandware.static/-/Library-Sites-FastrackSharedLibrary/default/dwe800d23b/images/FASTRACK-Logo-Black.png)
+- [SONATA logo](https://www.sonatawatches.in/on/demandware.static/-/Library-Sites-SonataSharedLibrary/default/dw03b590d6/images/sonataLogo.svg)
+- [Ajanta logo](https://ajantawatchcompany.com/cdn/shop/files/Untitled-design-5_png.webp?v=1762372569&width=400)
+- POZE by Sonata and vyb by Fastrack are displayed using their names in text, not recreated logo artwork.
+- [Casio A158WA-1 representative product image](https://www.casio.com/content/dam/casio/product-info/locales/hk/zh-hk/timepiece/product/watch/A/A1/A15/A158WA-1/assets/A158WA-1_06.jpg.transform/main-visual-sp/image.jpg) sourced from the [manufacturer product page](https://www.casio.com/hk/watches/casio/product.A158WA-1/); image resized and encoded for the web. Model-specific price and availability are not claimed.
+- Watch hero is a generated editorial illustration; it is not actual inventory.
 
 ## Mobile finance
 The project owner confirmed in-store financing options for iPhones and Android smartphones via Bajaj Finance, HDB Financial Services, TVS Credit, Poonawalla Fincorp and other available providers. No interest rates, down payments, fees, approval times, guarantees or specific offers are advertised. The site is an informational catalogue and enquiry service, not a loan application or lender. Confirm current provider arrangements, marks, eligibility, terms, and customer disclosures with the showroom and each provider before final client sign-off.
@@ -44,9 +58,9 @@ Production branch: main. Framework preset: None. Build command: blank. Build out
 Connect the existing repository in Cloudflare Pages; the site is static and has no server dependencies. After the final domain is confirmed, add absolute canonical / Open Graph URLs and sitemap.xml with that domain.
 
 ## Launch review
-- Approved logo supplied by the project owner contains "SINCE 2002"; the founding year is taken from that logo.
+- New tagline: "Your Time - Our Priority". The logo was edited to replace its old "SINCE 2002" line with the new tagline while preserving the blue-and-gold identity. The previously provided founding year remains in business structured data as historical context, not a tagline.
 - Verify store hours, phone, WhatsApp registration, social links, Google rating, repair terms, exact offer terms and legal/privacy requirements with the client before final public launch.
-- Product and service photographs are generated illustrations, not actual inventory or photographs of the showroom; replace with client-approved photos when available.
+- Hero, category and repair visuals are generated illustrations, not actual inventory or photographs of the showroom. Casio Vintage uses a representative manufacturer product image, not an assertion of that model being available at the starting price. Replace with client-approved photos when available.
 - Add actual products, pricing and availability only when supplied. No backend, checkout, payment processing, order tracking, live stock, analytics, or admin dashboard; the site is a catalogue and enquiry website.
 - Enquiry text remains in the browser until the visitor opens WhatsApp and chooses to send it. If the store number is not registered with WhatsApp, callers can use the telephone link.
 - No sensitive data should be included in enquiries.

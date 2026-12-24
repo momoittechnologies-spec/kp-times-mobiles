@@ -11,6 +11,11 @@
     }
     menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    doc.addEventListener('click', e => {
+      if (menu.getAttribute('aria-expanded') === 'true' && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false);
+    });
+    const desktopNav = window.matchMedia('(min-width: 1221px)');
+    if (desktopNav.addEventListener) desktopNav.addEventListener('change', e => { if (e.matches) setMenu(false); });
     doc.addEventListener('keydown', e => {
       if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
         setMenu(false); menu.focus();

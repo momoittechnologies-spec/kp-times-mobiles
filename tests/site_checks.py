@@ -21,7 +21,7 @@ class Site(HTMLParser):
         if tag=='a' and a.get('target')=='_blank': assert 'noopener' in a.get('rel',''),(self.path,a)
     def error(self,message): raise ValueError(message)
 pages={p.name:Site(p) for p in ROOT.glob("*.html")}
-assert set(pages)=={"index.html","collection.html","services.html","offers.html","contact.html","privacy.html","404.html"}
+assert set(pages)=={"index.html","collection.html","watches.html","services.html","offers.html","contact.html","privacy.html","404.html"}
 for name,page in pages.items():
     assert page.h1==1,(name,page.h1)
     assert set(page.labels)<=page.ids,(name,page.labels)
@@ -39,13 +39,20 @@ for name,page in pages.items():
                 assert interest=='EMI' and f'<option>{provider}</option>' in (ROOT/target).read_text(),(name,ref)
     assert 'assets/logo.webp' in page.path.read_text(),name
     assert page.path.read_text().count('<strong>KP TIMES <span>&amp; MOBILES</span></strong>')==2,name
-    assert 'gloss.css' in page.path.read_text() and 'finance.css' in page.path.read_text(),name
+    assert 'gloss.css' in page.path.read_text() and 'finance.css' in page.path.read_text() and 'market.css' in page.path.read_text(),name
+    assert page.path.read_text().count('<small>Your Time - Our Priority</small>')==2,name
+    assert 'since 2002' not in page.path.read_text().lower(),name
+    nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
+    for navpage in ('index.html','collection.html','watches.html','services.html','offers.html','contact.html'):
+        assert re.search(r'href="/?'+re.escape(navpage)+r'"',nav),(name,navpage)
+    if name not in ('404.html','privacy.html'):
+        assert nav.count('aria-current="page"')==1 and re.search(r'href="/?'+re.escape(name)+r'" aria-current="page"',nav),name
     assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
     assert all(f'assets/finance/{logo}' in page.path.read_text() for logo in ('bajaj.png','hdb.svg','tvs.svg','poonawalla.svg')),name
-css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
-for asset in (ROOT/'assets').glob('*.webp'):
+for asset in (ROOT/'assets').rglob('*.webp'):
     b=asset.read_bytes()
     assert b[:4]==b'RIFF' and b[8:12]==b'WEBP',asset
 index=(ROOT/'index.html').read_text()
@@ -53,7 +60,7 @@ logos={'oppo','vivo','redmi','xiaomi','motorola','casio'}
 assert {p.stem for p in (ROOT/'assets'/'brands').glob('*.svg')}==logos
 for logo in logos:
     logo_path=f'assets/brands/{logo}.svg'
-    assert index.count(logo_path)==2,logo
+    assert index.count(logo_path)==(3 if logo=='casio' else 2),logo
     assert (ROOT/'collection.html').read_text().count(logo_path)==1,logo
 assert {p.name for p in (ROOT/'assets'/'finance').iterdir()}=={'bajaj.png','hdb.svg','tvs.svg','poonawalla.svg'}
 assert (ROOT/'assets'/'finance'/'bajaj.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
@@ -70,8 +77,20 @@ for asset in (ROOT/'assets').rglob('*.svg'):
             assert key.split('}')[-1]!='href' or val.startswith('#'),logo
 assert 'marquee-group" aria-hidden="true"' in index and 'marquee-toggle' in index
 ld=re.search(r'<script type="application/ld\+json">(.*?)</script>',index,re.S).group(1)
-assert json.loads(ld)['foundingDate']=='2002'
+assert json.loads(ld)['foundingDate']=='2002' and json.loads(ld)['slogan']=='Your Time - Our Priority'
+watch_page=pages['watches.html'].path.read_text()
+assert {'authorized','casio-vintage'}<=pages['watches.html'].ids
+assert '₹1,199' in watch_page and '₹1,199' in index and 'not necessarily priced at ₹1,199' in watch_page
+for brand in ('Titan','Fastrack','SONATA','Ajanta','POZE','vyb'):
+    assert f'brand={brand}#enquiry' in watch_page,brand
+    assert f'brand={brand}#enquiry' in index,brand
+    assert brand.lower() in re.search(r'data-category="watch" data-search="([^"]+)"',pages['collection.html'].path.read_text()).group(1),brand
+for font in ('manrope-latin.woff2','manrope-latin-ext.woff2'):
+    assert (ROOT/'assets'/'fonts'/font).read_bytes()[:4]==b'wOF2',font
+assert (ROOT/'assets'/'fonts'/'OFL.txt').is_file()
+assert (ROOT/'assets'/'watches'/'hero.webp').is_file()
+assert (ROOT/'assets'/'watches'/'casio-vintage.webp').is_file()
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
 assert "Build output directory: public" in (ROOT.parent/'README.md').read_text()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 10 verified brand and finance-provider assets, single-line brand markup, marquee, and security header hash.")
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation and security header hash.")
