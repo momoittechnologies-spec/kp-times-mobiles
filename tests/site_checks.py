@@ -41,7 +41,7 @@ for name,page in pages.items():
     assert page.path.read_text().count('<strong>KP TIMES <span>&amp; MOBILES</span></strong>')==2,name
     assert 'gloss.css' in page.path.read_text() and 'finance.css' in page.path.read_text(),name
     assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
-    assert all(f'assets/finance/{logo}.svg' in page.path.read_text() for logo in ('bajaj','hdb','tvs','poonawalla')),name
+    assert all(f'assets/finance/{logo}' in page.path.read_text() for logo in ('bajaj.png','hdb.svg','tvs.svg','poonawalla.svg')),name
 css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
@@ -55,7 +55,8 @@ for logo in logos:
     logo_path=f'assets/brands/{logo}.svg'
     assert index.count(logo_path)==2,logo
     assert (ROOT/'collection.html').read_text().count(logo_path)==1,logo
-assert {p.stem for p in (ROOT/'assets'/'finance').glob('*.svg')}=={'bajaj','hdb','tvs','poonawalla'}
+assert {p.name for p in (ROOT/'assets'/'finance').iterdir()}=={'bajaj.png','hdb.svg','tvs.svg','poonawalla.svg'}
+assert (ROOT/'assets'/'finance'/'bajaj.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
 assert 'home-finance' in pages['index.html'].ids and 'finance' in pages['offers.html'].ids
 assert 'finance-provider' in pages['contact.html'].ids
 for asset in (ROOT/'assets').rglob('*.svg'):
@@ -73,4 +74,4 @@ assert json.loads(ld)['foundingDate']=='2002'
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
 assert "Build output directory: public" in (ROOT.parent/'README.md').read_text()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 10 safe SVG brand and finance-provider assets, single-line brand markup, marquee, and security header hash.")
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 10 verified brand and finance-provider assets, single-line brand markup, marquee, and security header hash.")

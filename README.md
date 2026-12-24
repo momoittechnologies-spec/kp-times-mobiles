@@ -31,7 +31,7 @@ Manufacturer marks used for product identification, not an assertion of authoriz
 The project owner confirmed in-store financing options for iPhones and Android smartphones via Bajaj Finance, HDB Financial Services, TVS Credit, Poonawalla Fincorp and other available providers. No interest rates, down payments, fees, approval times, guarantees or specific offers are advertised. The site is an informational catalogue and enquiry service, not a loan application or lender. Confirm current provider arrangements, marks, eligibility, terms, and customer disclosures with the showroom and each provider before final client sign-off.
 
 Locally hosted finance-provider logo artwork:
-- Bajaj Finance: [Finmarks logo asset](https://www.finmarks.org/entities/bajaj-finance/), [current brand identity](https://www.bajajfinserv.in/finserv-digital-annual-report-fy26/our-refreshed-brand-identity.html)
+- Bajaj Finance: [official Bajaj Finance artwork](https://www.bajajfinserv.in/finserv-digital-annual-report-fy26/assets/images/bajaj-finance.png), [current brand identity](https://www.bajajfinserv.in/finserv-digital-annual-report-fy26/our-refreshed-brand-identity.html)
 - HDB Financial Services: [HDB website logo](https://www.hdbfs.com/sites/default/files/images/logo_2021.svg)
 - TVS Credit: [TVS Credit website logo](https://www.tvscredit.com/wp-content/uploads/2025/03/tvs_credit_logo.svg)
 - Poonawalla Fincorp: [Poonawalla website logo](https://poonawallafincorp.com/documents/d/poonawalla-fincorp/logo)

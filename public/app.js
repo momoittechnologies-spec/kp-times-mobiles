@@ -34,6 +34,15 @@
       if (marqueeIcon) marqueeIcon.textContent = paused ? '▶' : 'Ⅱ';
     });
   }
+  // The footer has its own direct contact actions; avoid overlapping them.
+  const footerConnect = doc.querySelector('.footer-connect');
+  const quickContact = doc.querySelector('.quick-contact');
+  if (footerConnect && quickContact && typeof window.IntersectionObserver === 'function') {
+    const observer = new window.IntersectionObserver(entries => {
+      quickContact.classList.toggle('footer-contact-visible', entries[0].isIntersecting);
+    }, {threshold: 0.2});
+    observer.observe(footerConnect);
+  }
   doc.querySelectorAll('.year').forEach(node => { node.textContent = new Date().getFullYear(); });
   const filters = [...doc.querySelectorAll('.filter')];
   const search = doc.querySelector('#catalog-search');

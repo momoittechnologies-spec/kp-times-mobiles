@@ -170,3 +170,8 @@
   .footer-grid { grid-template-columns: 1fr; }
   .footer-intro .footer-brand strong { font-size: 15px; }
 }
+
+@media(min-width:561px) {
+  .quick-contact.footer-contact-visible { visibility: hidden; opacity: 0; pointer-events: none; }
+  .footer-bottom { padding-right: 120px; }
+}
