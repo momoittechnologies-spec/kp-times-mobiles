@@ -18,11 +18,11 @@ function element(props={}) {
 function boot(searchString='',reducedMotion=true,withSlider=false) {
   const menu=element(),nav=element(),all=element({dataset:{filter:'all'}}),mobile=element({dataset:{filter:'mobile'}}),watch=element({dataset:{filter:'watch'}}),gift=element({dataset:{filter:'gift'}}),accessory=element({dataset:{filter:'accessory'}});
   const cards=[element({dataset:{category:'mobile',search:'smartphones vivo android'}}),element({dataset:{category:'watch',search:'watches casio'}}),element({id:'mobile-accessories',dataset:{category:'accessory',search:'mobile accessories charger cable cases'}}),element({id:'gift-items',dataset:{category:'gift',search:'gift items birthday festival'}})];
-  const search=element(),count=element(),empty=element(),reset=element(),form=element();
+  const search=element(),count=element(),empty=element(),reset=element(),clearFilters=element({hidden:true}),catalog=element(),form=element();
   const interest=element({options:[{value:''},{value:'Smartphones'},{value:'Mobile repair'},{value:'EMI'},{value:'Watches'},{value:'Accessories'},{value:'Gift items'},{value:'Exchange'}]});
   const financeSelect=element({hidden:true}),financeProvider=element({options:[{value:''},{value:'Bajaj Finance'},{value:'HDB Financial Services'},{value:'TVS Credit'},{value:'Poonawalla Fincorp'},{value:'Other provider'}]});
   const exchangeFields=element({hidden:true}),exchangeCondition=element({disabled:true}),exchangeNew=element({disabled:true}),modelLabel=element();
-  const model=element(),message=element(),preview=element({hidden:true}),previewCopy=element(),waLink=element(),copy=element(),copyStatus=element();
+  const model=element(),message=element(),messageCount=element(),preview=element({hidden:true}),previewCopy=element(),waLink=element(),copy=element(),copyStatus=element();
   const marquee=element(),marqueeToggle=element({hidden:true}),marqueeLabel=element(),marqueeIcon=element();
   const slides=Array.from({length:5},(_,i)=>element({inert:i!==0}));
   slides.forEach((slide,i)=>slide.setAttribute('aria-label',(i+1)+' of 5'));
@@ -30,7 +30,7 @@ function boot(searchString='',reducedMotion=true,withSlider=false) {
   const slider=element(),stage=element(),controls=element({hidden:true}),prev=element(),next=element(),play=element(),counter=element(),status=element();
   slider.querySelectorAll=k=>k==='[data-slide]'?slides:k==='[data-slide-to]'?dots:[];
   const sliderIds=withSlider?{'#home-slider':slider,'#slide-stage':stage,'#slider-controls':controls,'#slide-prev':prev,'#slide-next':next,'#slide-play':play,'#slide-count':counter,'#slide-status':status}:{};
-  const ids={...sliderIds,'#exchange-fields':exchangeFields,'#exchange-condition':exchangeCondition,'#exchange-new':exchangeNew,'#model-label':modelLabel,'#finance-select':financeSelect,'#finance-provider':financeProvider,'.marquee-viewport':marquee,'.marquee-toggle':marqueeToggle,'.marquee-label':marqueeLabel,'.marquee-icon':marqueeIcon,'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
+  const ids={...sliderIds,'#exchange-fields':exchangeFields,'#exchange-condition':exchangeCondition,'#exchange-new':exchangeNew,'#model-label':modelLabel,'#finance-select':financeSelect,'#finance-provider':financeProvider,'.marquee-viewport':marquee,'.marquee-toggle':marqueeToggle,'.marquee-label':marqueeLabel,'.marquee-icon':marqueeIcon,'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#catalog-clear':clearFilters,'#catalog':catalog,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-count':messageCount,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
   const root=element(),header=element(),scrim=element({hidden:true}),main=element({inert:false}),footer=element({inert:false}),dock=element({inert:false}),navLink=element();
   header.contains=target=>[header,menu,nav,navLink].includes(target);
   nav.contains=target=>target===nav||target===navLink;
@@ -41,7 +41,7 @@ function boot(searchString='',reducedMotion=true,withSlider=false) {
   let copied='',timer=null,serial=0,now=1000;
   const window=element({location:{search:searchString,origin:'https://example.test',pathname:'/collection',href:'https://example.test/collection'+searchString,hash:''},matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>now},setTimeout(fn,ms){timer={fn,ms,id:++serial};return serial},clearTimeout(id){if(timer && timer.id===id)timer=null}});
   vm.runInNewContext(source,{document,window,navigator:{clipboard:{writeText:async s=>{copied=s}}},URL,URLSearchParams,encodeURIComponent,Date});
-  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTime:ms=>{now+=ms},advanceTimer:()=>{if(timer){const {fn,ms}=timer;now+=ms;timer=null;fn()}},document,root,header,scrim,main,footer,dock,menu,nav,navLink,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
+  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTime:ms=>{now+=ms},advanceTimer:()=>{if(timer){const {fn,ms}=timer;now+=ms;timer=null;fn()}},document,root,header,scrim,main,footer,dock,menu,nav,navLink,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,clearFilters,catalog,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,messageCount,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
 }
 test('mobile menu opens and closes',()=>{let x=boot();x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'true');assert.ok(x.nav.classList.contains('open'));x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'false');assert.ok(!x.nav.classList.contains('open'))});
 test('category and text filters intersect; reset restores categories',()=>{let x=boot();assert.equal(x.count.textContent,'4 categories');x.mobile.fire('click');assert.equal(x.cards[1].hidden,true);x.search.value='casio';x.search.fire('input');assert.ok(!x.empty.hidden);assert.equal(x.count.textContent,'0 categories');x.reset.fire('click');assert.equal(x.count.textContent,'4 categories');assert.equal(x.empty.hidden,true);assert.ok(x.search.focused);x.search.value='smartphones';x.search.fire('input');assert.equal(x.count.textContent,'1 category');});
@@ -125,3 +125,19 @@ test('carousel keyboard navigation and horizontal touch swipes work without trap
 
 test('same-page category links reveal hidden cards and reset search; hash changes also restore categories',()=>{const x=boot();x.watch.fire('click');x.search.value='casio';x.search.fire('input');assert.ok(x.cards[2].hidden);const link=element();link.setAttribute('href','/collection#mobile-accessories');x.document.fire('click',{target:{closest:()=>link}});assert.equal(x.count.textContent,'4 categories');assert.equal(x.search.value,'');assert.ok(!x.cards[2].hidden);x.watch.fire('click');x.window.location.hash='#gift-items';x.window.fire('hashchange');assert.ok(!x.cards[3].hidden);assert.equal(x.count.textContent,'4 categories');});
 test('gift and accessory enquiries use context-specific field and preview labels',()=>{const x=boot('?interest=Gift%20items');assert.match(x.modelLabel.textContent,/Gift item or occasion/);x.model.value='Birthday';x.form.fire('submit');assert.match(x.previewCopy.textContent,/Gift item \/ occasion: Birthday/);x.interest.value='Accessories';x.interest.fire('change');assert.match(x.modelLabel.textContent,/Accessory type/);x.form.fire('submit');assert.match(x.previewCopy.textContent,/Accessory \/ phone model:/);});
+
+test('catalogue clear control tracks active filters and matches; single-result layout state is accurate',()=>{
+  const x=boot();assert.ok(x.clearFilters.hidden);assert.equal(x.catalog.dataset.visibleCount,'4');
+  x.watch.fire('click');assert.equal(x.clearFilters.hidden,false);assert.equal(x.catalog.dataset.visibleCount,'1');
+  x.clearFilters.fire('click');assert.ok(x.clearFilters.hidden);assert.equal(x.catalog.dataset.visibleCount,'4');assert.ok(x.search.focused);
+  x.search.value='charger';x.search.fire('input');assert.equal(x.catalog.dataset.visibleCount,'1');assert.ok(!x.clearFilters.hidden);
+});
+test('repair issue shortcut pre-populates an editable question and tracks character count without sending',()=>{
+  const x=boot('?interest=Mobile%20repair&issue=charging');
+  assert.equal(x.interest.value,'Mobile repair');assert.match(x.message.value,/charging or port issue/);
+  assert.equal(x.messageCount.textContent,x.message.value.length+' / 400 characters');assert.ok(x.preview.hidden);
+  x.message.value='New question';x.message.fire('input');assert.equal(x.messageCount.textContent,'12 / 400 characters');
+  x.form.fire('submit');assert.match(x.previewCopy.textContent,/New question/);
+  const y=boot('?interest=Smartphones&issue=charging');assert.equal(y.message.value,'');
+  const z=boot('?interest=Mobile%20repair&issue=unknown');assert.equal(z.message.value,'');
+});

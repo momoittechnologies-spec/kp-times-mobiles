@@ -213,6 +213,8 @@
   const count = doc.querySelector('#catalog-count');
   const empty = doc.querySelector('#catalog-empty');
   const reset = doc.querySelector('#catalog-reset');
+  const clearFilters = doc.querySelector('#catalog-clear');
+  const catalog = doc.querySelector('#catalog');
   if (filters.length && search && cards.length && count && empty) {
     let selected = 'all';
     function applyFilters() {
@@ -226,6 +228,8 @@
       }
       count.textContent = visible + (visible === 1 ? ' category' : ' categories');
       empty.hidden = visible > 0;
+      if (catalog) catalog.dataset.visibleCount = String(visible);
+      if (clearFilters) clearFilters.hidden = selected === 'all' && words.length === 0;
       filters.forEach(button => {
         const active = button.dataset.filter === selected;
         button.classList.toggle('active', active);
@@ -236,12 +240,14 @@
       selected = button.dataset.filter; applyFilters();
     }));
     search.addEventListener('input', applyFilters);
-    if (reset) reset.addEventListener('click', () => { selected = 'all'; search.value = ''; applyFilters(); search.focus(); });
+    const resetFilters = () => { selected = 'all'; search.value = ''; applyFilters(); search.focus(); };
+    if (reset) reset.addEventListener('click', resetFilters);
+    if (clearFilters) clearFilters.addEventListener('click', resetFilters);
     // A direct category link must reveal the intended card, even after filtering.
     function revealAnchor(hash) {
       let target;
       try { target = decodeURIComponent((hash || '').slice(1)); } catch { return; }
-      if (target !== 'catalog' && target !== 'brands' && !cards.some(card => card.id === target)) return;
+      if (target !== 'browse' && target !== 'catalog' && target !== 'brands' && !cards.some(card => card.id === target)) return;
       selected = 'all'; search.value = ''; applyFilters();
     }
     if (window.addEventListener) {
@@ -268,6 +274,7 @@
     const exchangeNew = doc.querySelector('#exchange-new');
     const modelLabel = doc.querySelector('#model-label');
     const message = doc.querySelector('#message');
+    const messageCount = doc.querySelector('#message-count');
     const preview = doc.querySelector('#message-preview');
     const previewCopy = doc.querySelector('#preview-copy');
     const waLink = doc.querySelector('#wa-link');
@@ -280,6 +287,21 @@
     }
     const brand = query.get('brand');
     if (brand) model.value = brand.slice(0, 80);
+    // Repair shortcuts prepare editable questions, never submit anything.
+    const repairQuestions = new Map([
+      ['display', 'I would like to ask about a display or touchscreen issue. Can you advise on assessment?'],
+      ['battery', 'I would like to ask about battery life or performance. Can you advise on assessment?'],
+      ['charging', 'I would like to ask about a charging or port issue. Can you advise on assessment?'],
+      ['other', 'I would like to ask about a mobile phone repair. Can you advise on assessment?']
+    ]);
+    if (interest.value === 'Mobile repair' && repairQuestions.has(query.get('issue'))) {
+      message.value = repairQuestions.get(query.get('issue'));
+    }
+    const updateMessageCount = () => {
+      if (messageCount) messageCount.textContent = message.value.length + ' / 400 characters';
+    };
+    message.addEventListener('input', updateMessageCount);
+    updateMessageCount();
     if (financeSelect && financeProvider) {
       const provider = query.get('provider');
       if (provider && Array.from(financeProvider.options).some(option => option.value === provider)) financeProvider.value = provider;

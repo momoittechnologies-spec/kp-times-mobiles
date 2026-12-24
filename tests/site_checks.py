@@ -57,7 +57,7 @@ for name,page in pages.items():
         assert nav.count('aria-current="page"')==1 and re.search(r'href="/?'+re.escape('' if name=='index.html' else name[:-5])+r'" aria-current="page"',nav),name
     assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
     assert all(f'assets/finance/{logo}' in page.path.read_text() for logo in ('bajaj.png','hdb.svg','tvs.svg','poonawalla.svg')),name
-css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()+(ROOT/'experience.css').read_text()+(ROOT/'showroom.css').read_text()
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()+(ROOT/'experience.css').read_text()+(ROOT/'showroom.css').read_text()+(ROOT/'design-system.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
 for asset in (ROOT/'assets').rglob('*.webp'):
@@ -132,7 +132,7 @@ for name,page in pages.items():
     assert 'href="/assets/favicon.png"' in page.path.read_text(),name
     assert 'href="/assets/apple-touch-icon.png"' in page.path.read_text(),name
     assert 'href="https://www.momoittechnologies.com"' in page.path.read_text(),name
-    assert 'showroom.css' in page.path.read_text(),name
+    assert 'showroom.css' in page.path.read_text() and '/design-system.css?v=' in page.path.read_text(),name
     assert 'Shop &amp; explore' in page.path.read_text() and 'Offers &amp; support' in page.path.read_text(),name
     nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
     assert '/collection#mobile-accessories' in nav and '/offers#exchange' in nav,name
@@ -183,3 +183,14 @@ assert logo[12:16]==b'VP8X' and logo[20]&16
 
 assert max(len(line) for line in headers.splitlines())<2000
 print(f"PASS: {len(canonical_urls)} canonical URLs, XML sitemap, crawler rules, JSON-LD and CSP hashes, root-relative assets, responsive image variants and stable homepage heading.")
+
+assert 'class="category-grid retail-category-grid home-bento"' in index
+assert index.count('class="trust-item"')==4
+assert 'class="faq-list home-questions"' in index
+assert {'browse','catalog-clear'} <= pages['collection.html'].ids
+assert 'data-visible-count="5"' in pages['collection.html'].path.read_text()
+assert pages['services.html'].path.read_text().count('class="issue-card"')==4
+assert 'message-count' in pages['contact.html'].ids
+for name in ('collection.html','services.html','offers.html','contact.html','privacy.html','404.html'):
+    assert 'page-lead' in pages[name].path.read_text()
+print("PASS: editorial homepage and page leads, catalogue clear control, repair intent shortcuts, responsive design system and enquiry message counter.")
