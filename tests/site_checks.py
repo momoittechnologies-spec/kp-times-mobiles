@@ -41,7 +41,7 @@ for name,page in pages.items():
             if 'provider' in parse_qs(u.query):
                 provider=parse_qs(u.query)['provider'][0]
                 assert interest=='EMI' and f'<option>{provider}</option>' in (ROOT/target).read_text(),(name,ref)
-    assert 'assets/logo.webp' in page.path.read_text(),name
+    assert 'assets/logo-transparent.webp' in page.path.read_text(),name
     assert page.path.read_text().count('<strong>KP TIMES <span>&amp; MOBILES</span></strong>')==2,name
     assert 'gloss.css' in page.path.read_text() and 'finance.css' in page.path.read_text() and 'market.css' in page.path.read_text(),name
     assert page.path.read_text().count('<small>Your Time - Our Priority</small>')==2,name
@@ -53,7 +53,7 @@ for name,page in pages.items():
         assert nav.count('aria-current="page"')==1 and re.search(r'href="/?'+re.escape('' if name=='index.html' else name[:-5])+r'" aria-current="page"',nav),name
     assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
     assert all(f'assets/finance/{logo}' in page.path.read_text() for logo in ('bajaj.png','hdb.svg','tvs.svg','poonawalla.svg')),name
-css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()+(ROOT/'experience.css').read_text()
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()+(ROOT/'experience.css').read_text()+(ROOT/'showroom.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
 for asset in (ROOT/'assets').rglob('*.webp'):
@@ -95,7 +95,7 @@ for brand in ('Titan','Fastrack','SONATA','Ajanta','POZE','vyb'):
 for font in ('manrope-latin.woff2','manrope-latin-ext.woff2'):
     assert (ROOT/'assets'/'fonts'/font).read_bytes()[:4]==b'wOF2',font
 assert (ROOT/'assets'/'fonts'/'OFL.txt').is_file()
-assert (ROOT/'assets'/'watches'/'hero.webp').is_file()
+assert (ROOT/'assets'/'watches'/'hero-showcase.webp').is_file()
 assert (ROOT/'assets'/'watches'/'casio-vintage.webp').is_file()
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
@@ -120,14 +120,19 @@ assert index.count('aria-roledescription="carousel"')==1
 assert 'fetchpriority="high"' in index
 assert re.search(r'id="slide-iphone"[^>]*aria-hidden="false"',index)
 for index_name in ('iphone','oppo-vivo','redmi-motorola'):
-    assert (ROOT/'assets'/'slider'/(index_name+'.webp')).is_file()
-    assert f'assets/slider/{index_name}.webp' in index
-assert 'assets/watches/hero.webp' in index and 'assets/watches/casio-vintage.webp' in index
+    assert (ROOT/'assets'/'slider'/(index_name+'-showcase.webp')).is_file()
+    assert f'assets/slider/{index_name}-showcase.webp' in index
+assert 'assets/watches/hero-showcase.webp' in index and 'assets/watches/casio-vintage.webp' in index
 for name,page in pages.items():
-    assert 'topbar-hours' in page.path.read_text(),name
+    assert 'class="topbar"' not in page.path.read_text(),name
+    assert 'href="/assets/favicon.png"' in page.path.read_text(),name
+    assert 'href="/assets/apple-touch-icon.png"' in page.path.read_text(),name
+    assert 'href="https://www.momoittechnologies.com"' in page.path.read_text(),name
+    assert 'showroom.css' in page.path.read_text(),name
+    assert 'Shop &amp; explore' in page.path.read_text() and 'Offers &amp; support' in page.path.read_text(),name
     nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
     assert '/collection#mobile-accessories' in nav and '/offers#exchange' in nav,name
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries, five carousel images and controls, enhanced navigation and security header hash.")
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries, five carousel images and controls, transparent brand identity, redesigned footer, map pin, navigation and security header hashes.")
 
 base="https://kp-times-mobiles.pages.dev"
 canonical_urls=set()
@@ -136,6 +141,7 @@ for name,page in pages.items():
     html=page.path.read_text()
     assert '/experience.css' in html and 'lang="en-IN"' in html
     assert '/app.js?v=' in html and 'class="quick-direction"' in html
+    assert 'class="agency-credit"' in html
     if name=='404.html':
         assert 'name="robots" content="noindex' in html
         continue
@@ -154,6 +160,22 @@ for name,page in pages.items():
 assert set(node.text for node in ET.parse(ROOT/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))==canonical_urls
 assert f'Sitemap: {base}/sitemap.xml' in (ROOT/'robots.txt').read_text()
 assert 'User-agent: OAI-SearchBot' in (ROOT/'robots.txt').read_text()
-assert index.index('<h1>') < index.index('id="home-slider"')
+assert re.search(r'<main id="main" tabindex="-1">\s*<section class="hero home-slider"',index)
+assert 'class="store-intro' not in index and 'class="slider-bottom"' not in index
+assert index.index('id="home-slider"') < index.index('<h1 class="home-page-heading">')
+assert business['geo']=={'@type':'GeoCoordinates','latitude':14.7494777,'longitude':78.547441}
+contact=(ROOT/'contact.html').read_text()
+assert 'id="store-map"' in contact and 'https://www.google.com/maps/embed?pb=' in contact
+assert '0x3bb479447bf954b1%3A0xea9ea6dc3090d8c7' in contact
+assert 'frame-src https://www.google.com;' in headers
+assert 'class="slider-controls" id="slider-controls" hidden' in index
+assert '/assets/footer-showcase.webp' in css or 'assets/footer-showcase.webp' in css
+for fname in ('favicon.png','apple-touch-icon.png'):
+    icon=(ROOT/'assets'/fname).read_bytes()
+    assert icon[:8]==b'\x89PNG\r\n\x1a\n' and icon[25] in (4,6),fname
+# WebP VP8X alpha flag (bit 4) indicates transparent logo.
+logo=(ROOT/'assets'/'logo-transparent.webp').read_bytes()
+assert logo[12:16]==b'VP8X' and logo[20]&16
+
 assert max(len(line) for line in headers.splitlines())<2000
 print(f"PASS: {len(canonical_urls)} canonical URLs, XML sitemap, crawler rules, JSON-LD and CSP hashes, root-relative assets, responsive image variants and stable homepage heading.")

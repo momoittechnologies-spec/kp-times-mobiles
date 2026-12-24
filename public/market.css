@@ -61,7 +61,7 @@ h1,h2,h3 { font-weight:800; letter-spacing:-.044em; }
 /* Watch merchandising: real brand marks, an in-store enquiry catalogue,
    and a distinct Casio promotion for the user-provided starting price. */
 .watch-hero {
-  background-image:url("assets/watches/hero.webp"); background-position:center;
+  background-image:url("assets/watches/hero-showcase.webp"); background-position:center;
   min-height:530px;
 }
 .watch-hero .hero-content { min-height:530px; }

@@ -27,7 +27,17 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
         }
       }
       await page.goto(base+'/');
-      await page.locator('#slide-next').click();
+      const heroLayout = await page.evaluate(() => {
+        const head=document.querySelector('.header').getBoundingClientRect();
+        const hero=document.querySelector('#home-slider').getBoundingClientRect();
+        const controls=document.querySelector('#slider-controls');
+        return {left:hero.left,right:hero.right,viewport:document.documentElement.clientWidth, gap:hero.top-head.bottom,controlsOpacity:getComputedStyle(controls).opacity,topbar:!!document.querySelector('.topbar')};
+      });
+      assert.ok(Math.abs(heroLayout.left)<1 && Math.abs(heroLayout.right-heroLayout.viewport)<1,`Hero not full-width: ${JSON.stringify(heroLayout)}`);
+      assert.ok(Math.abs(heroLayout.gap)<1,`Gap above hero: ${JSON.stringify(heroLayout)}`);
+      assert.equal(heroLayout.topbar,false);
+      assert.equal(heroLayout.controlsOpacity,'0');
+      await page.locator('#home-slider').press('ArrowRight');
       assert.ok(await page.locator('main h1').isVisible());
       assert.equal(await page.locator('#slide-count').innerText(),'2 / 5');
       await page.goto(base+'/collection');
@@ -38,6 +48,8 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
       assert.ok(await page.locator('#mobile-accessories').isVisible());
       await page.goto(base+'/contact?interest=Exchange#enquiry');
       assert.equal(await page.locator('#interest').inputValue(),'Exchange');
+      assert.equal(await page.locator('iframe[title^="Google Maps"]').count(),1);
+      assert.equal(await page.locator('.agency-credit').getAttribute('href'),'https://www.momoittechnologies.com');
       assert.ok(await page.locator('#exchange-fields').isVisible());
       assert.deepEqual(errors,[]);
       await page.close();

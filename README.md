@@ -14,10 +14,10 @@ Open http://127.0.0.1:8000. The preview supports the same extensionless page URL
 - Watches: dedicated authorized-brand section, realistic watch display illustration, Casio Vintage starting-price feature and brand-specific enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
 - Offers & EMI: current deals, a dedicated old-mobile exchange promotion and enquiry process, a smartphone finance section, provider-specific enquiries, and clear eligibility/terms notices. No fictitious prices or loan terms.
-- Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries and old mobile model, condition and desired new phone for exchange enquiries.
-- All pages include a refreshed footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
+- Contact: exact address, official Google Maps embed with independently verified pin, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries and old mobile model, condition and desired new phone for exchange enquiries.
+- All pages include a wide, five-column (desktop) photographic footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
-- Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, direct accessories/gifts and exchange shortcuts, visible showroom hours on wider screens, native FAQ accordions and reduced-motion support. The homepage carousel advances every seven seconds, has previous/next, slide buttons, play/pause, keyboard arrows and touch swipes; rotation pauses on hover, focus, background tab and off-screen and is off by default with reduced motion. Three new phone hero images are generated illustrations, not official model photography. Watch imagery includes the existing illustrative watch hero and the representative Casio manufacturer image.
+- Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, direct accessories/gifts and exchange shortcuts, showroom hours on contact and footer, native FAQ accordions and reduced-motion support. The full-bleed homepage carousel begins directly below the navigation, advances every seven seconds, has keyboard-focus-only previous/next, slide buttons and play/pause controls, keyboard arrows and touch swipes; rotation pauses on hover, focus, background tab and off-screen and is off by default with reduced motion. Four premium product hero images and the phone/watch footer artwork are generated illustrations, not official model photography. Watch imagery includes the new illustrative watch hero and the representative Casio manufacturer image.
 - Self-hosted Manrope variable typeface (Latin and Latin Extended) under the SIL Open Font License; fallback fonts cover additional scripts. See public/assets/fonts/OFL.txt.
 
 ## Brand artwork
@@ -92,3 +92,10 @@ npx playwright install chromium
 node tests/responsive.browser.cjs
 ```
 The script checks 320–1920px, seven pages, layout overflow, imagery, navigation, carousel, product anchor and exchange flows. Use BASE_URL to test production; this is an optional development-only dependency and is not deployed.
+
+## December showroom refresh
+- Edge-to-edge home carousel flush under the sticky navigation. No utility strip or visible carousel control bar; controls reveal on keyboard focus and the slideshow respects reduced motion, pointer hover, touch swipes and keyboard input.
+- The stable, visible Proddatur H1 remains immediately below the carousel/trust strip. All seven canonicals and sitemap remain unchanged.
+- Header and footer use the transparent blue-and-gold approved logo treatment, transparent favicon and touch icon. Modernized one-line wordmark and subtitle.
+- Responsive dark photographic footer, dedicated product and support links, full address, contact and financing partner tiles, agency credit linked to https://www.momoittechnologies.com.
+- Contact page uses the official Google Maps Share > Embed a map source for K.p times & mobiles. The exact listing pin is 14.7494777, 78.547441; geo coordinates are also in the store JSON-LD. CSP permits only the Google Maps frame origin; the privacy page explains the external map.
