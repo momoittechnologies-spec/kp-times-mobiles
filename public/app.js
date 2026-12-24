@@ -22,6 +22,107 @@
       }
     });
   }
+  // Accessible five-slide home carousel: fade rather than shift the layout.
+  // Pause for interaction, reduced motion and background tabs; manual controls
+  // remain available without an automatic rotation requirement.
+  const slider = doc.querySelector('#home-slider');
+  if (slider) {
+    const slides = [...slider.querySelectorAll('[data-slide]')];
+    const dots = [...slider.querySelectorAll('[data-slide-to]')];
+    const controls = doc.querySelector('#slider-controls');
+    const stage = doc.querySelector('#slide-stage');
+    const previous = doc.querySelector('#slide-prev');
+    const next = doc.querySelector('#slide-next');
+    const play = doc.querySelector('#slide-play');
+    const counter = doc.querySelector('#slide-count');
+    const status = doc.querySelector('#slide-status');
+    if (slides.length > 1 && dots.length === slides.length && controls && stage && previous && next && play && counter && status) {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let current = 0, timer = null, paused = motion.matches, hovered = false, focused = false, onscreen = true;
+      let touchStart = null;
+      function stopTimer() {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+      }
+      function schedule() {
+        stopTimer();
+        if (!paused && !hovered && !focused && onscreen && !doc.hidden) {
+          timer = window.setTimeout(() => { showSlide(current + 1, false); }, 7000);
+        }
+      }
+      function updatePlay() {
+        play.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        play.setAttribute('aria-pressed', String(paused));
+        play.textContent = paused ? '▶' : 'Ⅱ';
+      }
+      function setPaused(value) {
+        paused = value;
+        updatePlay();
+        schedule();
+      }
+      function showSlide(index, announce) {
+        current = (index % slides.length + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          const active = i === current;
+          slide.classList.toggle('is-active', active);
+          slide.setAttribute('aria-hidden', String(!active));
+          slide.inert = !active;
+          dots[i].classList.toggle('is-active', active);
+          dots[i].setAttribute('aria-current', String(active));
+        });
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+        if (announce) status.textContent = 'Showing ' + slides[current].getAttribute('aria-label');
+        schedule();
+      }
+      function choose(index) {
+        setPaused(true);
+        showSlide(index, true);
+      }
+      controls.hidden = false;
+      previous.addEventListener('click', () => choose(current - 1));
+      next.addEventListener('click', () => choose(current + 1));
+      dots.forEach((dot, i) => dot.addEventListener('click', () => choose(i)));
+      play.addEventListener('click', () => { focused = false; setPaused(!paused); });
+      slider.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { hovered = true; schedule(); } });
+      slider.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+      slider.addEventListener('focusin', () => { focused = true; schedule(); });
+      slider.addEventListener('focusout', e => { if (!slider.contains(e.relatedTarget)) { focused = false; schedule(); } });
+      slider.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          // Keep keyboard focus on a visible control when changing slides.
+          if (stage.contains(e.target)) next.focus();
+          choose(current + (e.key === 'ArrowLeft' ? -1 : 1));
+        }
+      });
+      stage.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) touchStart = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+        else touchStart = null;
+      }, {passive:true});
+      stage.addEventListener('touchend', e => {
+        if (touchStart && e.changedTouches.length) {
+          const dx = e.changedTouches[0].clientX - touchStart.x;
+          const dy = e.changedTouches[0].clientY - touchStart.y;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) choose(current + (dx < 0 ? 1 : -1));
+        }
+        touchStart = null;
+      }, {passive:true});
+      stage.addEventListener('touchcancel', () => { touchStart = null; });
+      doc.addEventListener('visibilitychange', schedule);
+      if (motion.addEventListener) motion.addEventListener('change', e => {
+        if (e.matches) setPaused(true);
+      });
+      if (typeof window.IntersectionObserver === 'function') {
+        const observer = new window.IntersectionObserver(entries => {
+          onscreen = entries[0].isIntersecting;
+          schedule();
+        }, {threshold:0.15});
+        observer.observe(slider);
+      }
+      updatePlay();
+      showSlide(0, false);
+    }
+  }
   // Progressive enhancement: no JS and reduced-motion visitors get a static logo row.
   const marquee = doc.querySelector('.marquee-viewport');
   const marqueeToggle = doc.querySelector('.marquee-toggle');

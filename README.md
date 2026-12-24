@@ -9,7 +9,7 @@ python -m http.server 8000 --directory public
 Open http://localhost:8000. Use a local server for the most representative preview.
 
 ## Pages and features
-- Home: branded hero, scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
+- Home: five-slide brand-led hero carousel (iPhone, OPPO/vivo, Redmi/Xiaomi/Motorola, authorized watch brands and Casio Vintage), scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
 - Explore: searchable and filterable category catalogue, mobile accessories and gift items, and illustrated manufacturer-logo brand enquiries.
 - Watches: dedicated authorized-brand section, realistic watch display illustration, Casio Vintage starting-price feature and brand-specific enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
@@ -17,7 +17,7 @@ Open http://localhost:8000. Use a local server for the most representative previ
 - Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder with optional preferred finance provider for EMI enquiries and old mobile model, condition and desired new phone for exchange enquiries.
 - All pages include a refreshed footer with finance-provider tiles, showroom address, opening hours, contact actions, privacy and agency credit.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
-- Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, native FAQ accordions and reduced-motion support.
+- Keyboard accessible mobile navigation with Escape and outside-click dismissal, active page states, direct accessories/gifts and exchange shortcuts, visible showroom hours on wider screens, native FAQ accordions and reduced-motion support. The homepage carousel advances every seven seconds, has previous/next, slide buttons, play/pause, keyboard arrows and touch swipes; rotation pauses on hover, focus, background tab and off-screen and is off by default with reduced motion. Three new phone hero images are generated illustrations, not official model photography. Watch imagery includes the existing illustrative watch hero and the representative Casio manufacturer image.
 - Self-hosted Manrope variable typeface (Latin and Latin Extended) under the SIL Open Font License; fallback fonts cover additional scripts. See public/assets/fonts/OFL.txt.
 
 ## Brand artwork

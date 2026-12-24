@@ -106,4 +106,18 @@ for name,page in pages.items():
     assert 'offers.html#exchange' in page.path.read_text(),name
 for asset in ('gifts.webp','exchange.webp'):
     assert (ROOT/'assets'/'retail'/asset).is_file()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries and security header hash.")
+assert {'home-slider','slide-stage','slide-prev','slide-next','slide-play','slide-count','slide-status','slider-controls'} <= pages['index.html'].ids
+assert index.count('data-slide role="group"')==5
+assert index.count('data-slide-to=')==5
+assert index.count('aria-roledescription="carousel"')==1
+assert 'fetchpriority="high"' in index
+assert re.search(r'id="slide-iphone"[^>]*aria-hidden="false"',index)
+for index_name in ('iphone','oppo-vivo','redmi-motorola'):
+    assert (ROOT/'assets'/'slider'/(index_name+'.webp')).is_file()
+    assert f'assets/slider/{index_name}.webp' in index
+assert 'assets/watches/hero.webp' in index and 'assets/watches/casio-vintage.webp' in index
+for name,page in pages.items():
+    assert 'topbar-hours' in page.path.read_text(),name
+    nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
+    assert 'collection.html#mobile-accessories' in nav and 'offers.html#exchange' in nav,name
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries, five carousel images and controls, enhanced navigation and security header hash.")
