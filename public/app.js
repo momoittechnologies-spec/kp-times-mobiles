@@ -1,0 +1,10 @@
+const menu=document.querySelector('.menu-toggle'), nav=document.querySelector('#navigation');
+menu.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expanded')==='true'; menu.setAttribute('aria-expanded',String(!expanded)); menu.setAttribute('aria-label',expanded?'Open navigation':'Close navigation');nav.classList.toggle('open',!expanded)});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Open navigation')}));
+const filters=[...document.querySelectorAll('.filter')], cards=[...document.querySelectorAll('.category')];
+filters.forEach(b=>b.addEventListener('click',()=>{filters.forEach(f=>{const active=f===b;f.classList.toggle('active',active);f.setAttribute('aria-pressed',String(active))}); cards.forEach(c=>c.hidden=b.dataset.filter!=='all'&&c.dataset.category!==b.dataset.filter)}));
+const interest=document.querySelector('#interest'),message=document.querySelector('#message'),preview=document.querySelector('#message-preview');
+document.querySelectorAll('.enquiry-button').forEach(b=>b.addEventListener('click',()=>{interest.value=b.dataset.interest;preview.hidden=true;document.querySelector('#enquiry').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});interest.focus({preventScroll:true})}));
+[interest,message].forEach(e=>e.addEventListener('input',()=>preview.hidden=true));
+document.querySelector('#enquiry-form').addEventListener('submit',e=>{e.preventDefault();const body='Hello KP Times & Mobiles! I would like to enquire about '+interest.value+'.'+(message.value.trim()?'\n'+message.value.trim():'');document.querySelector('#preview-copy').textContent=body;document.querySelector('#wa-link').href='https://wa.me/919849835925?text='+encodeURIComponent(body);preview.hidden=false;document.querySelector('#wa-link').focus()});
+document.querySelector('#year').textContent=new Date().getFullYear();
