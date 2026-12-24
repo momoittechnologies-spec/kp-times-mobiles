@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+Sitemap: https://kp-times-mobiles.pages.dev/sitemap.xml

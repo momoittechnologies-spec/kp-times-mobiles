@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const doc = document;
+  if (doc.documentElement) doc.documentElement.classList.remove('no-js');
   const menu = doc.querySelector('.menu-toggle');
   const nav = doc.querySelector('#navigation');
   if (menu && nav) {
@@ -180,6 +181,24 @@
     }));
     search.addEventListener('input', applyFilters);
     if (reset) reset.addEventListener('click', () => { selected = 'all'; search.value = ''; applyFilters(); search.focus(); });
+    // A direct category link must reveal the intended card, even after filtering.
+    function revealAnchor(hash) {
+      let target;
+      try { target = decodeURIComponent((hash || '').slice(1)); } catch { return; }
+      if (target !== 'catalog' && target !== 'brands' && !cards.some(card => card.id === target)) return;
+      selected = 'all'; search.value = ''; applyFilters();
+    }
+    if (window.addEventListener) {
+      window.addEventListener('hashchange', () => revealAnchor(window.location.hash));
+      doc.addEventListener('click', e => {
+        const link = e.target && e.target.closest && e.target.closest('a[href]');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href) return;
+        const dest = new URL(href, window.location.href);
+        if (dest.origin === window.location.origin && dest.pathname === window.location.pathname && dest.hash) revealAnchor(dest.hash);
+      });
+    }
     applyFilters();
   }
   const form = doc.querySelector('#enquiry-form');
@@ -224,7 +243,7 @@
         exchangeFields.hidden = !enabled;
         exchangeCondition.disabled = !enabled;
         exchangeNew.disabled = !enabled;
-        modelLabel.textContent = enabled ? 'Old mobile brand or model (optional)' : 'Brand or model (optional)';
+        modelLabel.textContent = enabled ? 'Old mobile brand or model (optional)' : interest.value === 'Gift items' ? 'Gift item or occasion (optional)' : interest.value === 'Accessories' ? 'Accessory type or phone model (optional)' : 'Brand or model (optional)';
         model.placeholder = enabled ? 'E.g. Samsung Galaxy or iPhone model' : interest.value === 'Gift items' ? 'E.g. Birthday gift or festival gift' : interest.value === 'Accessories' ? 'E.g. Phone case or charger' : 'E.g. iPhone, vivo or Casio Vintage';
         clearPreview();
       };
@@ -242,7 +261,7 @@
       const body = [
         'Hello KP Times & Mobiles!',
         'I would like to enquire about: ' + interest.value + '.',
-        model.value.trim() && (interest.value === 'Exchange' ? 'Old mobile brand / model: ' : 'Brand / model: ') + model.value.trim(),
+        model.value.trim() && (interest.value === 'Exchange' ? 'Old mobile brand / model: ' : interest.value === 'Gift items' ? 'Gift item / occasion: ' : interest.value === 'Accessories' ? 'Accessory / phone model: ' : 'Brand / model: ') + model.value.trim(),
         interest.value === 'Exchange' && exchangeCondition && exchangeCondition.value && 'Old mobile condition: ' + exchangeCondition.value,
         interest.value === 'Exchange' && exchangeNew && exchangeNew.value.trim() && 'New phone of interest: ' + exchangeNew.value.trim(),
         interest.value === 'EMI' && financeProvider && financeProvider.value && 'Preferred finance provider: ' + financeProvider.value,

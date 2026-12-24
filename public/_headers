@@ -3,4 +3,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-yJNlLisYP5AhF2uHuaI9lBEeQ37GD/JJNTwQDX+otbc='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-uLG7+cB0zA5+iDGD8ED4gtlrArqB8B5AZ0govHLHRu4=' 'sha256-+JaHDyLuvpSrGFqOCDgrQ1YG+VyFYBU/ZNV36QEkWBI=' 'sha256-J7IryzTUhuZ8OaPU4SaUTUES4zAMUT7Jy1UyMjK/GCg=' 'sha256-R8qwaeMayCdwoGA6xdAU39CiH7A2yljIOoYaD8SY0OM=' 'sha256-AqAwokuaab9K7WPuR2wBDpkb4F9ryI14Ej3DHggojvQ=' 'sha256-7vfGmpBnnIcdgF4/iy8XFgK2QK+OaaAL69l6dP1vd2U=' 'sha256-qMpoyaXtI4g7yKoE+n14CkU8Z2X588KQXXlatfFFUW4='; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

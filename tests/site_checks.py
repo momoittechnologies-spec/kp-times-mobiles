@@ -17,7 +17,10 @@ class Site(HTMLParser):
         if tag in ('a','link') and 'href' in a: self.refs.append(a['href'])
         if tag in ('script','img') and 'src' in a: self.refs.append(a['src'])
         if tag=='label' and 'for' in a: self.labels.append(a['for'])
-        if tag=='img': assert 'alt' in a,(self.path,a)
+        if tag=='img':
+            assert 'alt' in a,(self.path,a)
+            if 'srcset' in a:
+                self.refs.extend(entry.strip().split()[0] for entry in a['srcset'].split(','))
         if tag=='a' and a.get('target')=='_blank': assert 'noopener' in a.get('rel',''),(self.path,a)
     def error(self,message): raise ValueError(message)
 pages={p.name:Site(p) for p in ROOT.glob("*.html")}
@@ -28,7 +31,8 @@ for name,page in pages.items():
     for ref in page.refs:
         u=urlsplit(ref)
         if u.scheme or u.netloc: continue
-        target=unquote(u.path.lstrip('/')) or name
+        target=unquote(u.path.lstrip('/')) or ('index.html' if u.path=='/' else name)
+        if not (ROOT/target).is_file() and (ROOT/(target+'.html')).is_file(): target += '.html'
         assert (ROOT/target).is_file(),(name,ref)
         if u.fragment and target in pages: assert u.fragment in pages[target].ids,(name,ref)
         if u.query and target=='contact.html':
@@ -44,12 +48,12 @@ for name,page in pages.items():
     assert 'since 2002' not in page.path.read_text().lower(),name
     nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
     for navpage in ('index.html','collection.html','watches.html','services.html','offers.html','contact.html'):
-        assert re.search(r'href="/?'+re.escape(navpage)+r'"',nav),(name,navpage)
+        assert re.search(r'href="/?'+re.escape('' if navpage=='index.html' else navpage[:-5])+r'"',nav),(name,navpage)
     if name not in ('404.html','privacy.html'):
-        assert nav.count('aria-current="page"')==1 and re.search(r'href="/?'+re.escape(name)+r'" aria-current="page"',nav),name
+        assert nav.count('aria-current="page"')==1 and re.search(r'href="/?'+re.escape('' if name=='index.html' else name[:-5])+r'" aria-current="page"',nav),name
     assert 'footer-finance' in page.path.read_text() and 'MOBILE FINANCING' in page.path.read_text(),name
     assert all(f'assets/finance/{logo}' in page.path.read_text() for logo in ('bajaj.png','hdb.svg','tvs.svg','poonawalla.svg')),name
-css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()+(ROOT/'finance.css').read_text()+(ROOT/'market.css').read_text()+(ROOT/'experience.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
 for asset in (ROOT/'assets').rglob('*.webp'):
@@ -77,7 +81,10 @@ for asset in (ROOT/'assets').rglob('*.svg'):
             assert key.split('}')[-1]!='href' or val.startswith('#'),logo
 assert 'marquee-group" aria-hidden="true"' in index and 'marquee-toggle' in index
 ld=re.search(r'<script type="application/ld\+json">(.*?)</script>',index,re.S).group(1)
-assert json.loads(ld)['foundingDate']=='2002' and json.loads(ld)['slogan']=='Your Time - Our Priority'
+business=next(node for node in json.loads(ld)['@graph'] if node['@type']=='ElectronicsStore')
+assert business['foundingDate']=='2002' and business['slogan']=='Your Time - Our Priority'
+assert business['address']['addressLocality']=='Proddatur'
+assert business['telephone']=='+919849835925' and 'aggregateRating' not in business
 watch_page=pages['watches.html'].path.read_text()
 assert {'authorized','casio-vintage'}<=pages['watches.html'].ids
 assert '₹1,199' in watch_page and '₹1,199' in index and 'not necessarily priced at ₹1,199' in watch_page
@@ -101,9 +108,9 @@ assert 'data-filter="gift"' in pages['collection.html'].path.read_text()
 assert '5 categories' in pages['collection.html'].path.read_text()
 assert 'interest=Gift%20items#enquiry' in index
 for name,page in pages.items():
-    assert 'collection.html#gift-items' in page.path.read_text(),name
-    assert 'collection.html#mobile-accessories' in page.path.read_text(),name
-    assert 'offers.html#exchange' in page.path.read_text(),name
+    assert '/collection#gift-items' in page.path.read_text(),name
+    assert '/collection#mobile-accessories' in page.path.read_text(),name
+    assert '/offers#exchange' in page.path.read_text(),name
 for asset in ('gifts.webp','exchange.webp'):
     assert (ROOT/'assets'/'retail'/asset).is_file()
 assert {'home-slider','slide-stage','slide-prev','slide-next','slide-play','slide-count','slide-status','slider-controls'} <= pages['index.html'].ids
@@ -119,5 +126,34 @@ assert 'assets/watches/hero.webp' in index and 'assets/watches/casio-vintage.web
 for name,page in pages.items():
     assert 'topbar-hours' in page.path.read_text(),name
     nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
-    assert 'collection.html#mobile-accessories' in nav and 'offers.html#exchange' in nav,name
+    assert '/collection#mobile-accessories' in nav and '/offers#exchange' in nav,name
 print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, brand and finance-provider assets, modern fonts, tagline, authorized watch brands, Casio pricing, navigation, gift and accessory collections, exchange enquiries, five carousel images and controls, enhanced navigation and security header hash.")
+
+base="https://kp-times-mobiles.pages.dev"
+canonical_urls=set()
+headers=(ROOT/'_headers').read_text()
+for name,page in pages.items():
+    html=page.path.read_text()
+    assert '/experience.css' in html and 'lang="en-IN"' in html
+    assert '/app.js?v=' in html and 'class="quick-direction"' in html
+    if name=='404.html':
+        assert 'name="robots" content="noindex' in html
+        continue
+    expected=base+('/' if name=='index.html' else '/'+name[:-5])
+    assert f'rel="canonical" href="{expected}"' in html,(name,expected)
+    assert f'property="og:url" content="{expected}"' in html
+    assert re.search(r'property="og:image" content="https://',html)
+    canonical_urls.add(expected)
+    data=re.search(r'<script type="application/ld\+json">(.*?)</script>',html,re.S)[1]
+    assert json.loads(data)['@graph']
+    digest=base64.b64encode(hashlib.sha256(data.encode()).digest()).decode()
+    assert f"'sha256-{digest}'" in headers,name
+    assert 'ChIJsVT5e0R5tDsRx9iQMNymnuo' in html
+    assert '/assets/fonts/manrope-latin.woff2' in html
+    assert page.h1==1
+assert set(node.text for node in ET.parse(ROOT/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))==canonical_urls
+assert f'Sitemap: {base}/sitemap.xml' in (ROOT/'robots.txt').read_text()
+assert 'User-agent: OAI-SearchBot' in (ROOT/'robots.txt').read_text()
+assert index.index('<h1>') < index.index('id="home-slider"')
+assert max(len(line) for line in headers.splitlines())<2000
+print(f"PASS: {len(canonical_urls)} canonical URLs, XML sitemap, crawler rules, JSON-LD and CSP hashes, root-relative assets, responsive image variants and stable homepage heading.")

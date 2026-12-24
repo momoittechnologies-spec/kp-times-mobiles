@@ -4,9 +4,9 @@ Premium showroom website by MOMO IT TECHNOLOGIES. Client-supplied blue-and-gold 
 ## Preview locally
 From this folder:
 ```bash
-python -m http.server 8000 --directory public
+python scripts/preview.py
 ```
-Open http://localhost:8000. Use a local server for the most representative preview.
+Open http://127.0.0.1:8000. The preview supports the same extensionless page URLs as Cloudflare Pages.
 
 ## Pages and features
 - Home: five-slide brand-led hero carousel (iPhone, OPPO/vivo, Redmi/Xiaomi/Motorola, authorized watch brands and Casio Vintage), scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
@@ -58,7 +58,7 @@ All marks belong to their owners and are presented for provider identification; 
 ## Cloudflare Pages configuration
 Repository: https://github.com/momoittechnologies-spec/kp-times-mobiles
 Production branch: main. Framework preset: None. Build command: blank. Build output directory: public. Root directory: repository root. No environment variables.
-Connect the existing repository in Cloudflare Pages; the site is static and has no server dependencies. After the final domain is confirmed, add absolute canonical / Open Graph URLs and sitemap.xml with that domain.
+Connect the existing repository in Cloudflare Pages; the site is static and has no server dependencies. The current canonical domain is https://kp-times-mobiles.pages.dev. All seven indexable routes have canonical, Open Graph and sitemap URLs. If a custom domain replaces it, update these URLs, structured-data IDs and URLs, robots.txt, sitemap.xml and JSON-LD CSP hashes together, and redirect the old domain.
 
 ## Launch review
 - New tagline: "Your Time - Our Priority". The logo was edited to replace its old "SINCE 2002" line with the new tagline while preserving the blue-and-gold identity. The previously provided founding year remains in business structured data as historical context, not a tagline.
@@ -76,3 +76,19 @@ node --test tests/interactions.test.cjs
 node --check public/app.js
 ```
 The included tests validate static references, metadata and application interactions. Complete a live browser visual and accessibility review plus a real device / WhatsApp test before production launch.
+
+## Local SEO, answer engines and AI search (Proddatur)
+- SEO: unique page titles and descriptions, one persistent H1 per page, clean internal links, crawlable sitemap, self-referencing canonicals, breadcrumbs, social previews, image descriptions and responsive WebP variants.
+- Business entity: ElectronicsStore and WebSite markup on home/contact, consistent contact details, opening hours, exact Maps listing, services/catalog linked by ID, BreadcrumbList where applicable. No fabricated aggregate ratings, stock or price data.
+- Answer-engine and generative-search readiness: direct, visible answers to common local shopping questions, exact NAP, store hours, authorized watch brands, repair, exchange and financing conditions. Public crawler access including OAI-SearchBot. No ranking, citation or rich-result guarantees.
+- Owner checklist: verify the production property in Google Search Console and Bing Webmaster Tools; submit /sitemap.xml and request indexing of essential pages. Update the Google Business Profile's website to the production domain, check its primary/secondary categories, hours, holiday hours and address, and reconcile any inconsistent directory listings. Publish genuine client-approved showroom/product photography, maintain current availability and promotions, respond to genuine customer feedback, and review indexing, Core Web Vitals and Proddatur search queries monthly.
+- The current map pin and opening hours are based on the matching public Google listing. Confirm with the client and correct any stale details. The site is not a live inventory or finance application.
+
+## Optional real-browser regression
+In another terminal while the preview is running:
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node tests/responsive.browser.cjs
+```
+The script checks 320–1920px, seven pages, layout overflow, imagery, navigation, carousel, product anchor and exchange flows. Use BASE_URL to test production; this is an optional development-only dependency and is not deployed.

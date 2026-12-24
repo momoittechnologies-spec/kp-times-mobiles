@@ -1,0 +1,47 @@
+// Optional browser-layout regression. Run the local preview, install Playwright
+// and its Chromium browser. Set BASE_URL to test a deployment instead.
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
+(async () => {
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {});
+  try {
+    for (const width of [320,375,390,430,768,1024,1280,1440,1920]) {
+      const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce',isMobile:width<=430,hasTouch:width<=430});
+      const errors = [];
+      page.on('pageerror',e=>errors.push(e.message));
+      for (const route of ['/', '/collection', '/watches', '/services', '/offers', '/contact', '/privacy']) {
+        const response = await page.goto(base+route,{waitUntil:'load'});
+        assert.equal(response.status(),200,route);
+        await page.evaluate(()=>document.fonts.ready);
+        assert.equal(await page.locator('main h1').count(),1);
+        assert.ok(await page.locator('main h1').isVisible(),route);
+        const layout=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth,broken:[...document.images].filter(i=>i.complete&&i.naturalWidth===0).map(i=>i.src)}));
+        assert.ok(layout.scroll<=layout.viewport+1,`${width} ${route}: overflow ${JSON.stringify(layout)}`);
+        assert.deepEqual(layout.broken,[],`${width} ${route}: broken image`);
+        if (width<=1220) {
+          await page.locator('.menu-toggle').click();
+          assert.ok(await page.locator('#navigation').isVisible());
+          await page.keyboard.press('Escape');
+          assert.ok(!(await page.locator('#navigation').isVisible()));
+        }
+      }
+      await page.goto(base+'/');
+      await page.locator('#slide-next').click();
+      assert.ok(await page.locator('main h1').isVisible());
+      assert.equal(await page.locator('#slide-count').innerText(),'2 / 5');
+      await page.goto(base+'/collection');
+      await page.locator('[data-filter="watch"]').click();
+      assert.equal(await page.locator('#mobile-accessories').isVisible(),false);
+      if (width<=1220) await page.locator('.menu-toggle').click();
+      await page.locator('#navigation a[href="/collection#mobile-accessories"]').click();
+      assert.ok(await page.locator('#mobile-accessories').isVisible());
+      await page.goto(base+'/contact?interest=Exchange#enquiry');
+      assert.equal(await page.locator('#interest').inputValue(),'Exchange');
+      assert.ok(await page.locator('#exchange-fields').isVisible());
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log(`PASS: ${width}px across seven pages and customer flows`);
+    }
+  } finally { await browser.close(); }
+})().catch(err=>{ console.error(err); process.exitCode=1; });
