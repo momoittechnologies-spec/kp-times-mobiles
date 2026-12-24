@@ -15,19 +15,22 @@ function element(props={}) {
     focus(){this.focused=true},scrollIntoView(){this.scrolled=true},querySelectorAll(){return []}
   };
 }
-function boot(searchString='') {
+function boot(searchString='',reducedMotion=true) {
   const menu=element(),nav=element(),all=element({dataset:{filter:'all'}}),mobile=element({dataset:{filter:'mobile'}}),watch=element({dataset:{filter:'watch'}});
   const cards=[element({dataset:{category:'mobile',search:'smartphones vivo android'}}),element({dataset:{category:'watch',search:'watches casio'}})];
   const search=element(),count=element(),empty=element(),reset=element(),form=element();
   const interest=element({options:[{value:''},{value:'Smartphones'},{value:'Mobile repair'}]});
   const model=element(),message=element(),preview=element({hidden:true}),previewCopy=element(),waLink=element(),copy=element(),copyStatus=element();
-  const ids={'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
+  const marquee=element(),marqueeToggle=element({hidden:true}),marqueeLabel=element(),marqueeIcon=element();
+  const ids={'.marquee-viewport':marquee,'.marquee-toggle':marqueeToggle,'.marquee-label':marqueeLabel,'.marquee-icon':marqueeIcon,'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
   const document={querySelector:k=>ids[k]||null,querySelectorAll:k=>k==='.filter'?[all,mobile,watch]:k==='#catalog .category'?cards:[],addEventListener(){}};
   let copied='';
-  vm.runInNewContext(source,{document,window:{location:{search:searchString},matchMedia:()=>({matches:true})},navigator:{clipboard:{writeText:async s=>{copied=s}}},URLSearchParams,encodeURIComponent,Date});
-  return {menu,nav,all,mobile,watch,cards,search,count,empty,reset,form,interest,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
+  vm.runInNewContext(source,{document,window:{location:{search:searchString},matchMedia:()=>({matches:reducedMotion})},navigator:{clipboard:{writeText:async s=>{copied=s}}},URLSearchParams,encodeURIComponent,Date});
+  return {menu,nav,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,cards,search,count,empty,reset,form,interest,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
 }
 test('mobile menu opens and closes',()=>{let x=boot();x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'true');assert.ok(x.nav.classList.contains('open'));x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'false');assert.ok(!x.nav.classList.contains('open'))});
 test('category and text filters intersect; reset restores categories',()=>{let x=boot();assert.equal(x.count.textContent,'2 categories');x.mobile.fire('click');assert.equal(x.cards[1].hidden,true);x.search.value='casio';x.search.fire('input');assert.ok(!x.empty.hidden);assert.equal(x.count.textContent,'0 categories');x.reset.fire('click');assert.equal(x.count.textContent,'2 categories');assert.equal(x.empty.hidden,true);assert.ok(x.search.focused);x.search.value='smartphones';x.search.fire('input');assert.equal(x.count.textContent,'1 category');});
 test('source brand and interest are prefilled; form encodes content, previews, copies, and resets',async()=>{let x=boot('?interest=Smartphones&brand=Vivo');assert.equal(x.interest.value,'Smartphones');assert.equal(x.model.value,'Vivo');x.message.value='Price & availability?';x.form.fire('submit');assert.ok(!x.preview.hidden);assert.ok(x.waLink.href.startsWith('https://wa.me/919849835925?text='));assert.ok(decodeURIComponent(x.waLink.href).includes('Price & availability?'));assert.ok(x.previewCopy.textContent.includes('Vivo'));await x.copy.fire('click');assert.equal(x.getCopied(),x.previewCopy.textContent);x.message.fire('input');assert.ok(x.preview.hidden)});
 test('unrecognized query interest is not accepted',()=>{let x=boot('?interest=unknown');assert.equal(x.interest.value,'');x.form.fire('submit');assert.ok(x.preview.hidden)});
+
+test('brand marquee is pausable and respects reduced motion',()=>{let x=boot('',false);assert.ok(x.marquee.classList.contains('is-animated'));assert.equal(x.marqueeToggle.hidden,false);x.marqueeToggle.fire('click');assert.ok(x.marquee.classList.contains('is-paused'));assert.equal(x.marqueeToggle.getAttribute('aria-pressed'),'true');assert.equal(x.marqueeLabel.textContent,'Resume');x.marqueeToggle.fire('click');assert.ok(!x.marquee.classList.contains('is-paused'));assert.equal(x.marqueeLabel.textContent,'Pause');let y=boot('',true);assert.ok(!y.marquee.classList.contains('is-animated'));assert.equal(y.marqueeToggle.hidden,true)});

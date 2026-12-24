@@ -3,6 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote, parse_qs
 import re, json, hashlib, base64
+import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]/"public"
 class Site(HTMLParser):
     def __init__(self,path):
@@ -34,16 +35,32 @@ for name,page in pages.items():
             interest=parse_qs(u.query).get('interest',[''])[0]
             assert f'<option>{interest}</option>' in (ROOT/target).read_text(),(name,ref)
     assert 'assets/logo.webp' in page.path.read_text(),name
-css=(ROOT/'styles.css').read_text()
+    assert page.path.read_text().count('<strong>KP TIMES <span>&amp; MOBILES</span></strong>')==2,name
+    assert 'gloss.css' in page.path.read_text(),name
+css=(ROOT/'styles.css').read_text()+(ROOT/'gloss.css').read_text()
 for asset in re.findall(r'url\(["\']?([^)"\']+)',css): assert (ROOT/asset).is_file(),asset
 assert css.count('{')==css.count('}')
 for asset in (ROOT/'assets').glob('*.webp'):
     b=asset.read_bytes()
     assert b[:4]==b'RIFF' and b[8:12]==b'WEBP',asset
 index=(ROOT/'index.html').read_text()
+logos={'oppo','vivo','redmi','xiaomi','motorola','casio'}
+assert {p.stem for p in (ROOT/'assets'/'brands').glob('*.svg')}==logos
+for logo in logos:
+    logo_path=f'assets/brands/{logo}.svg'
+    assert index.count(logo_path)==2,logo
+    assert (ROOT/'collection.html').read_text().count(logo_path)==1,logo
+    svg=ET.parse(ROOT/logo_path).getroot()
+    assert svg.tag=='{http://www.w3.org/2000/svg}svg'
+    for el in svg.iter():
+        assert el.tag.split('}')[-1].lower() not in {'script','foreignobject','image','iframe'},logo
+        for key,val in el.attrib.items():
+            assert not key.split('}')[-1].lower().startswith('on'),logo
+            assert key.split('}')[-1]!='href' or val.startswith('#'),logo
+assert 'marquee-group" aria-hidden="true"' in index and 'marquee-toggle' in index
 ld=re.search(r'<script type="application/ld\+json">(.*?)</script>',index,re.S).group(1)
 assert json.loads(ld)['foundingDate']=='2002'
 digest=base64.b64encode(hashlib.sha256(ld.encode()).digest()).decode()
 assert f"'sha256-{digest}'" in (ROOT/'_headers').read_text()
 assert "Build output directory: public" in (ROOT.parent/'README.md').read_text()
-print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures and security header hash.")
+print(f"PASS: {len(pages)} pages, headings, unique IDs, local links, enquiry categories, form labels, asset references, WebP signatures, 6 safe SVG brand assets, single-line brand markup, marquee, and security header hash.")

@@ -1,5 +1,5 @@
 # KP Times & Mobiles
-Premium showroom website by MOMO IT TECHNOLOGIES. Client-supplied blue-and-gold logo, multi-page responsive static site. No framework, dependencies, API keys or build step.
+Premium showroom website by MOMO IT TECHNOLOGIES. Client-supplied blue-and-gold logo, glossy multi-page responsive static site. No framework, dependencies, API keys or build step.
 
 ## Preview locally
 From this folder:
@@ -9,13 +9,22 @@ python -m http.server 8000 --directory public
 Open http://localhost:8000. Use a local server for the most representative preview.
 
 ## Pages and features
-- Home: branded hero, product collection overview, service, offers, Google profile and directions.
-- Explore: searchable and filterable category catalogue and brand enquiries.
+- Home: branded hero, scrolling manufacturer logo marquee with pause and reduced-motion support, product collection overview, service, offers, Google profile and directions.
+- Explore: searchable and filterable category catalogue and illustrated manufacturer-logo brand enquiries.
 - Mobile repair: repair enquiry flow, process and FAQs.
 - Offers: current deal, exchange and EMI enquiries without fictitious prices.
 - Contact: address, opening hours, click-to-call, directions, and previewable WhatsApp message builder.
 - Privacy & website information, custom 404 page, local business structured data, robots.txt, favicon and response security headers.
 - Keyboard accessible mobile navigation, native FAQ accordions and reduced-motion support.
+
+## Brand artwork
+Manufacturer marks used for product identification, not an assertion of authorized dealer status. All trademarks remain the property of their respective owners. Six locally hosted SVG assets are sourced from these Wikimedia Commons files (see each source for attribution and usage information):
+- [OPPO 2019 logo](https://commons.wikimedia.org/wiki/File:OPPO_LOGO_2019.svg)
+- [vivo logo](https://commons.wikimedia.org/wiki/File:Vivo_(China)_logo.svg)
+- [REDMI logo](https://commons.wikimedia.org/wiki/File:REDMI_logo.svg)
+- [Xiaomi horizontal logo](https://commons.wikimedia.org/wiki/File:Xiaomi_logo_horizontal_(2021-).svg)
+- [Motorola logo](https://commons.wikimedia.org/wiki/File:Motorola_new_logo.svg)
+- [CASIO logo](https://commons.wikimedia.org/wiki/File:Casio_logo.svg)
 
 ## Cloudflare Pages configuration
 Repository: https://github.com/momoittechnologies-spec/kp-times-mobiles

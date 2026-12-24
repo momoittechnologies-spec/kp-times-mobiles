@@ -17,6 +17,23 @@
       }
     });
   }
+  // Progressive enhancement: no JS and reduced-motion visitors get a static logo row.
+  const marquee = doc.querySelector('.marquee-viewport');
+  const marqueeToggle = doc.querySelector('.marquee-toggle');
+  const marqueeLabel = doc.querySelector('.marquee-label');
+  const marqueeIcon = doc.querySelector('.marquee-icon');
+  if (marquee && marqueeToggle && marqueeLabel && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    marquee.classList.toggle('is-animated', true);
+    marqueeToggle.hidden = false;
+    marqueeToggle.addEventListener('click', () => {
+      const paused = marqueeToggle.getAttribute('aria-pressed') !== 'true';
+      marquee.classList.toggle('is-paused', paused);
+      marqueeToggle.setAttribute('aria-pressed', String(paused));
+      marqueeToggle.setAttribute('aria-label', paused ? 'Resume scrolling brands' : 'Pause scrolling brands');
+      marqueeLabel.textContent = paused ? 'Resume' : 'Pause';
+      if (marqueeIcon) marqueeIcon.textContent = paused ? '▶' : 'Ⅱ';
+    });
+  }
   doc.querySelectorAll('.year').forEach(node => { node.textContent = new Date().getFullYear(); });
   const filters = [...doc.querySelectorAll('.filter')];
   const search = doc.querySelector('#catalog-search');
