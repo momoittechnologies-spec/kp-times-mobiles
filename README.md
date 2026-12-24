@@ -101,3 +101,7 @@ The script checks 320–1920px, seven pages, layout overflow, imagery, navigatio
 - Contact page uses the official Google Maps Share > Embed a map source for K.p times & mobiles. The exact listing pin is 14.7494777, 78.547441; geo coordinates are also in the store JSON-LD. CSP permits only the Google Maps frame origin; the privacy page explains the external map.
 
 The story-style hero progress rail uses a six-second timer with remaining-time pause/resume; a stationary pointer over the imagery does not stop the campaign. The tagline is centered beneath the one-line brand name on desktop and mobile.
+
+### Mobile navigation and contact dock
+
+The mobile/tablet menu uses a fully opaque navy panel with icon-labelled tiles, a dimmed dismissible backdrop, the current page highlighted in gold, and internal scrolling for short screens. While open, the page behind is inert and scroll-locked. Escape, tapping the backdrop, choosing a link, or changing to desktop navigation closes the menu. The floating mobile contact dock has consistent vector icons, large hit targets, a prominent green WhatsApp action, responsive short-screen layout, and safe-area-aware bottom spacing. All original phone, WhatsApp and verified Google Maps destinations remain unchanged.

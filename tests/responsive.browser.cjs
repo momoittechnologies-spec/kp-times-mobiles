@@ -22,8 +22,41 @@ const base = process.env.BASE_URL || 'http://127.0.0.1:8000';
         if (width<=1220) {
           await page.locator('.menu-toggle').click();
           assert.ok(await page.locator('#navigation').isVisible());
+          const menuLayout = await page.evaluate(() => {
+            const nav=document.querySelector('#navigation'), panel=nav.getBoundingClientRect();
+            const style=getComputedStyle(nav), links=[...nav.querySelectorAll('a')].map(a=>a.getBoundingClientRect());
+            const backdrop=document.querySelector('.nav-scrim');
+            return {panel:panel.toJSON(),width:document.documentElement.clientWidth,height:window.innerHeight,
+              bg:style.backgroundImage,display:style.display,bodyLocked:document.documentElement.classList.contains('nav-open'),
+              linkMinHeight:Math.min(...links.map(r=>r.height)),overflow:nav.scrollWidth>nav.clientWidth+1,
+              backdrop:!backdrop.hidden,mainInert:document.querySelector('main').inert,
+              hit:document.elementFromPoint(panel.left+5,panel.top+5)===nav
+            };
+          });
+          assert.equal(menuLayout.display,'grid');
+          assert.match(menuLayout.bg,/rgb\(20, 42, 73\)/);
+          assert.ok(menuLayout.bodyLocked&&menuLayout.backdrop&&menuLayout.mainInert&&menuLayout.hit);
+          assert.ok(!menuLayout.overflow&&menuLayout.linkMinHeight>=44);
+          assert.ok(menuLayout.panel.left>=0&&menuLayout.panel.right<=menuLayout.width+1&&menuLayout.panel.bottom<=menuLayout.height+1);
           await page.keyboard.press('Escape');
           assert.ok(!(await page.locator('#navigation').isVisible()));
+          assert.ok(!(await page.locator('.nav-scrim').isVisible()));
+          assert.equal(await page.locator('main').evaluate(el=>el.inert),false);
+          assert.equal(await page.locator('.menu-toggle').evaluate(el=>el===document.activeElement),true);
+          if(width<=710) {
+            const dock=await page.evaluate(()=>{
+              const el=document.querySelector('.quick-contact'),r=el.getBoundingClientRect();
+              const links=[...el.querySelectorAll('a')];
+              return {visible:getComputedStyle(el).display==='grid',bounds:r.toJSON(),width:innerWidth,height:innerHeight,
+                minHeight:Math.min(...links.map(a=>a.getBoundingClientRect().height)),
+                minWidth:Math.min(...links.map(a=>a.getBoundingClientRect().width)),icons:el.querySelectorAll('svg').length,
+                footerPadding:parseFloat(getComputedStyle(document.querySelector('.footer')).paddingBottom)};
+            });
+            assert.ok(dock.visible&&dock.minHeight>=44&&dock.minWidth>=44&&dock.icons===3);
+            assert.ok(dock.bounds.left>=0&&dock.bounds.right<=dock.width&&dock.bounds.bottom<=dock.height);
+            assert.ok(dock.footerPadding>=dock.bounds.height);
+            assert.equal(await page.locator('.quick-contact a').count(),3);
+          }
         }
       }
       await page.goto(base+'/');

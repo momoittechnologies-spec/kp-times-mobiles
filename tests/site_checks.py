@@ -47,6 +47,10 @@ for name,page in pages.items():
     assert page.path.read_text().count('<small>Your Time - Our Priority</small>')==2,name
     assert 'since 2002' not in page.path.read_text().lower(),name
     nav=re.search(r'<nav id="navigation".*?</nav>',page.path.read_text(),re.S).group(0)
+    assert nav.count('class="nav-icon"')==8 and nav.count('class="nav-label"')==8,name
+    assert '<div class="nav-scrim" aria-hidden="true" hidden></div>' in page.path.read_text(),name
+    assert page.path.read_text().count('class="dock-icon"')==3,name
+    assert 'aria-label="Contact the showroom"' in page.path.read_text(),name
     for navpage in ('index.html','collection.html','watches.html','services.html','offers.html','contact.html'):
         assert re.search(r'href="/?'+re.escape('' if navpage=='index.html' else navpage[:-5])+r'"',nav),(name,navpage)
     if name not in ('404.html','privacy.html'):

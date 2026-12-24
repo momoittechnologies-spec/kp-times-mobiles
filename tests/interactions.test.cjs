@@ -11,7 +11,7 @@ function element(props={}) {
   return {value:'',hidden:false,dataset:{},textContent:'',options:[],focused:false,scrolled:false,...props,
     setAttribute:(k,v)=>attrs.set(k,v),getAttribute:k=>attrs.get(k),
     addEventListener:(k,f)=>(events[k] ||= []).push(f),fire:(k,params={})=>Promise.all((events[k]||[]).map(fn=>fn({preventDefault(){},...params}))),
-    classList:{toggle:(c,on)=>on?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},
+    classList:{toggle:(c,on)=>on?classes.add(c):classes.delete(c),contains:c=>classes.has(c),remove:c=>classes.delete(c)},
     contains(target){return target===this},focus(){this.focused=true},scrollIntoView(){this.scrolled=true},querySelectorAll(){return []}
   };
 }
@@ -31,12 +31,17 @@ function boot(searchString='',reducedMotion=true,withSlider=false) {
   slider.querySelectorAll=k=>k==='[data-slide]'?slides:k==='[data-slide-to]'?dots:[];
   const sliderIds=withSlider?{'#home-slider':slider,'#slide-stage':stage,'#slider-controls':controls,'#slide-prev':prev,'#slide-next':next,'#slide-play':play,'#slide-count':counter,'#slide-status':status}:{};
   const ids={...sliderIds,'#exchange-fields':exchangeFields,'#exchange-condition':exchangeCondition,'#exchange-new':exchangeNew,'#model-label':modelLabel,'#finance-select':financeSelect,'#finance-provider':financeProvider,'.marquee-viewport':marquee,'.marquee-toggle':marqueeToggle,'.marquee-label':marqueeLabel,'.marquee-icon':marqueeIcon,'#navigation':nav,'.menu-toggle':menu,'#catalog-search':search,'#catalog-count':count,'#catalog-empty':empty,'#catalog-reset':reset,'#enquiry-form':form,'#interest':interest,'#model':model,'#message':message,'#message-preview':preview,'#preview-copy':previewCopy,'#wa-link':waLink,'#copy-message':copy,'#copy-status':copyStatus};
-  const document=element({querySelector:k=>ids[k]||null});
-  document.querySelectorAll=k=>k==='.filter'?[all,mobile,watch,gift,accessory]:k==='#catalog .category'?cards:[];
+  const root=element(),header=element(),scrim=element({hidden:true}),main=element({inert:false}),footer=element({inert:false}),dock=element({inert:false}),navLink=element();
+  header.contains=target=>[header,menu,nav,navLink].includes(target);
+  nav.contains=target=>target===nav||target===navLink;
+  nav.querySelectorAll=k=>k==='a'?[navLink]:[];
+  ids['.header']=header;ids['.nav-scrim']=scrim;
+  const document=element({documentElement:root,querySelector:k=>ids[k]||null});
+  document.querySelectorAll=k=>k==='.filter'?[all,mobile,watch,gift,accessory]:k==='#catalog .category'?cards:k==='main, .footer, .quick-contact'?[main,footer,dock]:[];
   let copied='',timer=null,serial=0,now=1000;
   const window=element({location:{search:searchString,origin:'https://example.test',pathname:'/collection',href:'https://example.test/collection'+searchString,hash:''},matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>now},setTimeout(fn,ms){timer={fn,ms,id:++serial};return serial},clearTimeout(id){if(timer && timer.id===id)timer=null}});
   vm.runInNewContext(source,{document,window,navigator:{clipboard:{writeText:async s=>{copied=s}}},URL,URLSearchParams,encodeURIComponent,Date});
-  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTime:ms=>{now+=ms},advanceTimer:()=>{if(timer){const {fn,ms}=timer;now+=ms;timer=null;fn()}},document,menu,nav,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
+  return {window,slider,stage,slides,dots,controls,prev,next,play,counter,status,getTimer:()=>timer,advanceTime:ms=>{now+=ms},advanceTimer:()=>{if(timer){const {fn,ms}=timer;now+=ms;timer=null;fn()}},document,root,header,scrim,main,footer,dock,menu,nav,navLink,marquee,marqueeToggle,marqueeLabel,marqueeIcon,all,mobile,watch,gift,accessory,cards,search,count,empty,reset,form,interest,financeSelect,financeProvider,exchangeFields,exchangeCondition,exchangeNew,modelLabel,model,message,preview,previewCopy,waLink,copy,copyStatus,getCopied:()=>copied};
 }
 test('mobile menu opens and closes',()=>{let x=boot();x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'true');assert.ok(x.nav.classList.contains('open'));x.menu.fire('click');assert.equal(x.menu.getAttribute('aria-expanded'),'false');assert.ok(!x.nav.classList.contains('open'))});
 test('category and text filters intersect; reset restores categories',()=>{let x=boot();assert.equal(x.count.textContent,'4 categories');x.mobile.fire('click');assert.equal(x.cards[1].hidden,true);x.search.value='casio';x.search.fire('input');assert.ok(!x.empty.hidden);assert.equal(x.count.textContent,'0 categories');x.reset.fire('click');assert.equal(x.count.textContent,'4 categories');assert.equal(x.empty.hidden,true);assert.ok(x.search.focused);x.search.value='smartphones';x.search.fire('input');assert.equal(x.count.textContent,'1 category');});
@@ -48,6 +53,18 @@ test('brand marquee is pausable and respects reduced motion',()=>{let x=boot('',
 test('finance provider and device are prefilled for EMI enquiry and included in preview',()=>{let x=boot('?interest=EMI&provider=TVS%20Credit&brand=iPhone');assert.equal(x.interest.value,'EMI');assert.equal(x.model.value,'iPhone');assert.equal(x.financeProvider.value,'TVS Credit');assert.equal(x.financeSelect.hidden,false);assert.equal(x.financeProvider.disabled,false);x.form.fire('submit');assert.ok(x.previewCopy.textContent.includes('Preferred finance provider: TVS Credit'));assert.ok(x.previewCopy.textContent.includes('Brand / model: iPhone'));x.financeProvider.value='HDB Financial Services';x.financeProvider.fire('change');assert.ok(x.preview.hidden);x.interest.value='Smartphones';x.interest.fire('input');assert.ok(x.financeSelect.hidden);assert.ok(x.financeProvider.disabled);x.form.fire('submit');assert.ok(!x.previewCopy.textContent.includes('Preferred finance provider'));});
 test('unrecognized provider is not accepted',()=>{let x=boot('?interest=EMI&provider=Invalid');assert.equal(x.financeProvider.value,'');assert.equal(x.financeSelect.hidden,false);});
 
+test('mobile navigation synchronizes overlay, background inertness and page scroll lock',()=>{
+  const x=boot();x.menu.fire('click');
+  assert.equal(x.scrim.hidden,false);assert.ok(x.root.classList.contains('nav-open'));
+  assert.ok(x.main.inert && x.footer.inert && x.dock.inert);
+  x.document.fire('click',{target:x.scrim});
+  assert.equal(x.scrim.hidden,true);assert.ok(!x.root.classList.contains('nav-open'));
+  assert.ok(!x.main.inert&&!x.footer.inert&&!x.dock.inert);assert.ok(x.menu.focused);
+  x.menu.fire('click');x.document.fire('focusin',{target:x.navLink});assert.ok(x.nav.classList.contains('open'));
+  x.navLink.fire('click');assert.ok(!x.nav.classList.contains('open'));
+  assert.equal(x.scrim.hidden,true);assert.ok(!x.main.inert);
+  x.menu.fire('click');x.document.fire('focusin',{target:x.main});assert.ok(!x.nav.classList.contains('open'));
+});
 test('mobile menu dismisses on Escape and outside clicks',()=>{let x=boot();x.menu.fire('click');x.document.fire('click',{target:x.menu});assert.ok(x.nav.classList.contains('open'));x.document.fire('click',{target:{}});assert.ok(!x.nav.classList.contains('open'));x.menu.fire('click');x.document.fire('keydown',{key:'Escape'});assert.ok(!x.nav.classList.contains('open'));assert.ok(x.menu.focused)});
 test('watch brand and Casio Vintage links prefill watch enquiry',()=>{let x=boot('?interest=Watches&brand=Casio%20Vintage');assert.equal(x.interest.value,'Watches');assert.equal(x.model.value,'Casio Vintage');x.form.fire('submit');assert.ok(x.previewCopy.textContent.includes('Casio Vintage'));assert.ok(!x.preview.hidden);});
 

@@ -5,22 +5,32 @@
   const menu = doc.querySelector('.menu-toggle');
   const nav = doc.querySelector('#navigation');
   if (menu && nav) {
-    function setMenu(open) {
+    const header = doc.querySelector('.header');
+    const scrim = doc.querySelector('.nav-scrim');
+    const background = [...doc.querySelectorAll('main, .footer, .quick-contact')];
+    const isOpen = () => menu.getAttribute('aria-expanded') === 'true';
+    function setMenu(open, restoreFocus = false) {
       menu.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
       nav.classList.toggle('open', open);
+      if (doc.documentElement) doc.documentElement.classList.toggle('nav-open', open);
+      if (scrim) scrim.hidden = !open;
+      background.forEach(node => { node.inert = open; });
+      if (open) nav.scrollTop = 0;
+      else if (restoreFocus) menu.focus();
     }
-    menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', () => setMenu(!isOpen()));
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
     doc.addEventListener('click', e => {
-      if (menu.getAttribute('aria-expanded') === 'true' && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false);
+      if (isOpen() && !menu.contains(e.target) && !nav.contains(e.target)) setMenu(false, e.target === scrim);
+    });
+    doc.addEventListener('focusin', e => {
+      if (isOpen() && header && !header.contains(e.target)) setMenu(false);
     });
     const desktopNav = window.matchMedia('(min-width: 1221px)');
     if (desktopNav.addEventListener) desktopNav.addEventListener('change', e => { if (e.matches) setMenu(false); });
     doc.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-        setMenu(false); menu.focus();
-      }
+      if (e.key === 'Escape' && isOpen()) setMenu(false, true);
     });
   }
   // Five-slide full-bleed campaign. A directional slide is paired with a
