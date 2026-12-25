@@ -194,3 +194,23 @@ assert 'message-count' in pages['contact.html'].ids
 for name in ('collection.html','services.html','offers.html','contact.html','privacy.html','404.html'):
     assert 'page-lead' in pages[name].path.read_text()
 print("PASS: editorial homepage and page leads, catalogue clear control, repair intent shortcuts, responsive design system and enquiry message counter.")
+
+# Watch editorial is deliberately separate from the verified showroom catalogue.
+assert {'premium-collections','luxury-watch-brands','watch-buying-guide','watch-faq'} <= pages['watches.html'].ids
+luxury=re.search(r'<section class="section luxury-watch-section".*?</section>',watch_page,re.S).group(0)
+assert luxury.count('class="luxury-brand-card"') == 8
+for brand in ('Rolex','Omega','Cartier','TAG Heuer','Longines','Breitling','Patek Philippe','Audemars Piguet'):
+    assert f'<h3>{brand}</h3>' in luxury,brand
+assert 'not advertised as in-stock products or authorized dealerships' in luxury
+assert 'brand=' not in luxury and 'interest=' not in luxury
+assert luxury.count('class="luxury-source"') == 9
+assert {'watch-guide','shopping-guide'} <= pages['index.html'].ids
+for name in ('index.html','collection.html','watches.html'):
+    assert '/watch-guide.css?v=' in pages[name].path.read_text()
+for name in ('index.html','collection.html'):
+    assert 'href="/watches#luxury-watch-brands"' in pages[name].path.read_text()
+    assert 'href="/watches#authorized"' in pages[name].path.read_text()
+for heading in ('Quartz','Automatic','Manual-winding mechanical'):
+    assert f'<dt>{heading}</dt>' in watch_page
+assert 'International brand guide' in luxury
+print('PASS: premium style advice, eight clearly separated luxury brand references, movement guide, shopping FAQs and contextual internal links.')

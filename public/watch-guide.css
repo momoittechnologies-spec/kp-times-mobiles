@@ -1,0 +1,61 @@
+/* Watch editorial and local shopping guides — independent of the merchandise catalogue. */
+.watch-hero-guide-link{display:inline-flex;color:#ffe2a1;line-height:1.5;font-size:14px;font-weight:750;text-decoration:underline;text-underline-offset:4px;margin-top:18px}
+.watch-hero-guide-link:hover{color:white}
+.premium-watch-grid,.shopping-advice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.premium-watch-card,.shopping-advice-grid article,.watch-guide-panel{padding:clamp(19px,2.3vw,30px);background:#fff;border:1px solid #dce3ec;border-radius:18px;box-shadow:var(--shadow);min-width:0}
+.premium-watch-card{display:flex;flex-direction:column;border-top:3px solid #cead68}
+.watch-guide-category{font-size:12px;font-weight:800;color:#745018;letter-spacing:.03em;margin:0 0 9px}
+.premium-watch-card h3,.shopping-advice-grid h3,.watch-guide-panel h3{font-size:clamp(19px,2.2vw,24px);margin:0 0 12px;letter-spacing:-.035em}
+.premium-watch-card p:not(.watch-guide-category),.shopping-advice-grid p,.watch-guide-panel p,.watch-guide-panel dd,.watch-guide-panel li{font-size:15px;line-height:1.65;color:#49596d}
+.premium-watch-card .text-link,.shopping-advice-grid .text-link{margin-top:auto;padding-top:14px}
+.watch-guide-note{color:#526074;font-size:13px;line-height:1.65;margin-top:18px;max-width:1040px}
+.watch-guide-note a{text-decoration:underline;text-underline-offset:3px;color:#164f9e;font-weight:700}
+.luxury-watch-section{background:radial-gradient(ellipse at 90% 0%,#28364c 0%,#0b192d 48%,#081327 100%);color:#f9f6ef}
+.luxury-intro{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:end;gap:clamp(22px,5vw,64px);margin-bottom:30px}
+.luxury-intro h2{color:#fff;max-width:780px}
+.luxury-intro p:not(.kicker){color:#c5d0e0;max-width:760px;margin-top:14px}
+.luxury-scope{padding:20px 23px;border:1px solid #786746;border-radius:14px;background:#ffffff08;font-size:14px}
+.luxury-scope strong{color:#ffdf9b;font-size:15px}
+.luxury-scope p{margin:7px 0 14px!important}
+.luxury-brand-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.luxury-brand-card{display:flex;flex-direction:column;min-width:0;border:1px solid #9a81505c;border-top:2px solid #b99b5f;border-radius:15px;padding:clamp(19px,2.2vw,28px);background:linear-gradient(150deg,#23344b,#122238 65%);box-shadow:0 8px 20px #0002}
+.luxury-brand-type{font-size:11px;font-weight:800;color:#ebc477;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+.luxury-brand-card h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(24px,2.55vw,35px);line-height:1.1;letter-spacing:-.025em;color:#fff;margin:0 0 8px;text-wrap:wrap}
+.luxury-brand-models{font-weight:750;color:#eacb94;font-size:12px;margin:0 0 13px;padding-bottom:12px;border-bottom:1px solid #9a81505c}
+.luxury-brand-card p:not(.luxury-brand-type):not(.luxury-brand-models){font-size:14px;color:#d4deea;line-height:1.65;margin:0 0 20px}
+.luxury-source{color:#f8d58d;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;font-size:13px;font-weight:800;margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:32px}
+.luxury-source:hover{color:#fff}
+.luxury-footnote{font-size:12px;color:#bac7d9;max-width:900px;margin:19px 0 0}
+.watch-guide-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.watch-guide-bottom{margin-top:16px}
+.watch-movements{margin:0}
+.watch-movements>div{padding:13px 0;border-bottom:1px solid #e0e6ef}
+.watch-movements>div:last-child{border:0;padding-bottom:0}
+.watch-movements dt{font-weight:800;color:#1c3d70;font-size:15px;margin-bottom:5px}
+.watch-movements dd{margin:0}
+.watch-checklist{margin:0;padding-left:1.35em}
+.watch-checklist li{padding:7px 0}
+.watch-checklist li::marker{color:#ae8535}
+.watch-checklist strong{color:#203751}
+.watch-faq{background:#eef2f7}
+.home-watch-guide{padding-bottom:0!important}
+.home-watch-editorial{display:grid;grid-template-columns:1.15fr 1fr;align-items:stretch;overflow:hidden;background:#0b192e;color:white;border-radius:22px;border:1px solid #b8944d3d;box-shadow:var(--shadow)}
+.home-watch-editorial-copy{padding:clamp(26px,4vw,57px)}
+.home-watch-editorial-copy h2{color:#fff}
+.home-watch-editorial-copy p:not(.kicker){color:#d8e2ee;margin-top:14px;max-width:590px}
+.home-watch-editorial-copy .home-watch-editorial-note{font-size:12px;color:#bccbdb!important}
+.home-watch-editorial-copy .actions{margin-top:22px}
+.home-watch-editorial figure{position:relative;margin:0;min-width:0;min-height:300px}
+.home-watch-editorial figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:76% center}
+.home-watch-editorial figcaption{position:absolute;right:12px;bottom:12px;font-size:11px;color:#f0f0ec;background:#061222d9;padding:4px 9px;border-radius:6px}
+.shopping-advice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.shopping-advice-grid article{display:flex;flex-direction:column}
+.catalog-watch-guide .watch-guide-crosslink{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:clamp(24px,3.5vw,42px);background:white;border:1px solid #dce3ec;border-radius:18px;box-shadow:var(--shadow)}
+.watch-guide-crosslink>div:first-child{flex:1 1 420px;min-width:0}
+.watch-guide-crosslink .actions{margin:0}
+.watch-guide-crosslink p:not(.kicker){color:var(--muted);max-width:700px}
+@media(max-width:1050px){.luxury-brand-grid,.premium-watch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.luxury-intro{grid-template-columns:1fr 1fr}.home-watch-editorial{grid-template-columns:1fr 0.8fr}}
+@media(max-width:670px){
+.luxury-intro,.watch-guide-layout,.shopping-advice-grid,.home-watch-editorial{grid-template-columns:1fr}.luxury-intro{gap:16px;margin-bottom:20px}.luxury-brand-card{padding:17px 15px}.luxury-brand-card h3{font-size:25px}.luxury-brand-card p:not(.luxury-brand-type):not(.luxury-brand-models){font-size:13px}.home-watch-editorial figure{min-height:0;aspect-ratio:16/9}.home-watch-editorial figure img{object-position:center}.home-watch-editorial-copy .actions{align-items:stretch}.home-watch-editorial-copy .actions .btn{white-space:normal;text-align:center}.catalog-watch-guide .actions{width:100%}
+}
+@media(max-width:370px){.luxury-brand-grid,.premium-watch-grid{grid-template-columns:1fr}.luxury-brand-card h3{font-size:29px}}
